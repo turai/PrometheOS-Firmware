@@ -47,6 +47,9 @@
 #include "modchipDummy.h"
 #include "Threads\lcdRender.h"
 #include "Threads\flashBackup.h"
+#include "Threads\hddInfo.h"
+#include "Threads\hddLockUnlock.h"
+#include "Plugins\PEProcess.h"
 #include "cerbiosIniHelper.h"
 #include "webApi.h"
 #include "xboxinternals.h"
@@ -54,6 +57,9 @@
 #include <xgraphics.h>
 
 #define D3DFVF_CUSTOMVERTEX (D3DFVF_XYZ | D3DFVF_TEX1 | D3DFVF_DIFFUSE)
+
+// Shouldn't be 0, something random maybe?
+static int ExpectedNonce = 0;
 
 enum apiActionEnum {
     apiActionNone = 0,
@@ -157,6 +163,12 @@ utils::dataContainer* onGetCallback(const char* path, const char* query) {
         body = new utils::dataContainer((char*)&eeprom_html, sizeof(eeprom_html), sizeof(eeprom_html));
     } else if (isTools == false && stringUtility::equals(path, "\\eeprom.js", true)) {
         body = new utils::dataContainer((char*)&eeprom_js, sizeof(eeprom_js), sizeof(eeprom_js));
+    } else if (isTools == false && stringUtility::equals(path, "\\hddlock.html", true)) {
+		body = new utils::dataContainer((char*)&hddlock_html, sizeof(hddlock_html), sizeof(hddlock_html));
+	} else if (isTools == false && stringUtility::equals(path, "\\hddlock.js", true)) {
+		body = new utils::dataContainer((char*)&hddlock_js, sizeof(hddlock_js), sizeof(hddlock_js));
+	} else if (isTools == false && stringUtility::equals(path, "\\utilities.html", true)) {
+		body = new utils::dataContainer((char*)&utilities_html, sizeof(utilities_html), sizeof(utilities_html));
     } else if (stringUtility::equals(path, "\\api\\status.json", true)) {
         char* statusJson = webApi::getStatusJson();
         body = new utils::dataContainer(statusJson, strlen(statusJson), strlen(statusJson));
