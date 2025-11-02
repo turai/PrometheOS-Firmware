@@ -5,6 +5,7 @@
 #include "httpServer.h"
 #include "settingsManager.h"
 #include "xboxInternals.h"
+#include "xdonServer.h"
 
 void network::init() {
     if ((XNetGetEthernetLinkStatus() & XNET_ETHERNET_LINK_ACTIVE) > 0 && context::getNetworkInitialized() == false) {
@@ -32,8 +33,13 @@ void network::init() {
             utils::debugPrint("Error: Socket startup failed: %i", result);
         }
 
-        ftpServer::init();
-        httpServer::init();
+		ftpServer::init();
+
+#ifndef TOOLS
+		httpServer::init();
+#endif
+
+		xdonServer::init();
 
         context::setNetworkInitialized(true);
     }
