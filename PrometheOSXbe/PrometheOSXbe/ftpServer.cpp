@@ -7,6 +7,7 @@
 #include <string>
 #include "stringUtility.h"
 #include "utils.h"
+#include "xdonServer.h"
 
 #include <xtl.h>
 
@@ -246,7 +247,13 @@ bool WINAPI ftpServer::connectionThread(uint64_t sCmd) {
                 socketSendString(sCmd, "503 Already logged in. Use REIN to change users.\r\n");
             } else {
                 if (stringUtility::equals(user, "xbox", false) && stringUtility::equals(pszParam, "xbox", false)) {
+                    if (xdonServer::hasConnectedClients()) {
+						socketSendString(sCmd, "421 An XDON client is connected, FTP unavailable.\r\n");
+						break;
+					}
                     if (incrementConnections() <= mMaxConnections) {
+                        // Also racy
+						xdonServer::close();
                         isLoggedIn = true;
                         utils::swapString(&currentVirtual, "/");
                         socketSendString(sCmd, "230 User \"%s\" logged in.\r\n", user);
@@ -946,6 +953,12 @@ void ftpServer::close() {
     mStopRequested = true;
     WaitForSingleObject(mListenThreadHandle, INFINITE);
     CloseHandle(mListenThreadHandle);
+}
+
+bool ftpServer::hasActiveConnections()
+{
+	int currentActiveConnections = InterlockedCompareExchange(&activeConnections, 0, 0);
+	return currentActiveConnections != 0;
 }
 
 bool ftpServer::socketSendString(uint64_t s, const char* format, ...) {
