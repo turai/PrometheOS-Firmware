@@ -963,6 +963,15 @@ void __cdecl main() {
     httpServer::registerOnPostCallback(onPostCallback);
     httpServer::registerOnResponseSentCallback(onResponseSentCallback);
 
+	// Make sure the main scene is added before FATXplorer has a chance to connect
+	sceneManager::lock();
+	sceneManager::pushScene(sceneItemMainScene);
+	if (settingsManager::hasAutoBootBank() == true)
+	{
+		sceneManager::pushScene(sceneItemAutoBootScene);
+	}
+	sceneManager::unlock();
+
     if (deviceCreated == false) {
         network::init();
         temperatureManager::refresh(true);
@@ -1016,10 +1025,12 @@ void __cdecl main() {
     lcdRender::startThread();
     sdcard::init();
 
+    sceneManager::lock();
     sceneManager::pushScene(sceneItemMainScene);
     if (settingsManager::hasAutoBootBank() == true) {
         sceneManager::pushScene(sceneItemAutoBootScene);
     }
+    sceneManager::unlock();
 
     char* skinName = settingsManager::getSkinName();
     theme::loadSkin(skinName);
@@ -1039,9 +1050,11 @@ void __cdecl main() {
     // free(name);
 
     temperatureManager::refresh(true);
-
-    while (TRUE) {
-        context::getD3dDevice()->BeginScene();
+    
+    scene* scene;
+    while (TRUE)
+    {
+		context::getD3dDevice()->BeginScene();
 
         //temperatureManager::refresh();
         inputManager::processController();
@@ -1050,8 +1063,11 @@ void __cdecl main() {
 
         refreshInfo();
 
-        sceneManager::getScene()->update();
-        sceneManager::getScene()->render();
+        sceneManager::lock();
+        scene = sceneManager::getScene();
+		scene->update();
+		scene->render();
+		sceneManager::unlock();
 
         context::processPendingScreenshot();
         context::processPendingRemoteView();

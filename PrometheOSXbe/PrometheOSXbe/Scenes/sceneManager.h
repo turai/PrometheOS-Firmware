@@ -95,7 +95,10 @@ typedef struct sceneContainer {
 
 class sceneManager {
   public:
+  	static void lock();
+	static void unlock();
     static scene* getScene();
+    static sceneItemEnum getSceneItem();
     static void pushScene(sceneItemEnum sceneItem);
     static void pushScene(sceneContainer* container);
     static void popScene(sceneResult result = sceneResultNone);
