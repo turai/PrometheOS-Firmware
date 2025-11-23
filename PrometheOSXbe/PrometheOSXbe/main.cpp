@@ -52,6 +52,8 @@
 #include "Threads\hddLockUnlock.h"
 #include "Plugins\PEProcess.h"
 #include "cerbiosIniHelper.h"
+#include "xdonServer.h"
+
 #include "webApi.h"
 #include "xboxinternals.h"
 
@@ -575,6 +577,9 @@ utils::dataContainer* onPostCallback(const char* path, const char* query, pointe
     } else if (isTools == false stringUtility::equals(path, "\\api\\formatdrive", true)) {
 		if (formParts->count() != 2) {
 			return httpServer::generateResponse(400, "Unexpected form parts.");
+		}
+		if (xdonServer::hasConnectedClients()) {
+			return httpServer::generateResponse(503, "XDON is connected, HDD related functions are unavailable");
 		}
 		FormPart* formPartDriveIdx = formParts->get(0);
 		char* sDriveIdx = (char*)formPartDriveIdx->body->data;

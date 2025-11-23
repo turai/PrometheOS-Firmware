@@ -31,10 +31,11 @@ class hddLockUnlock {
         CRITICAL_SECTION mutex;
     } hddLockUnlockData;
 
-    static bool startThread(hddLockUnlockAction action);
-    static bool completed();
-    static hddLockUnlockResponse getResponse();
-    static void closeThread();
+	static bool startThread(hddLockUnlockAction action);
+	static bool completed();
+	static bool isActive();
+	static hddLockUnlockResponse getResponse();
+	static void closeThread();
 
   private:
     static uint64_t WINAPI process(void* param);
