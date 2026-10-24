@@ -41,11 +41,6 @@ bool hddLockUnlock::isActive()
 	return mThread != NULL;
 }
 
-bool hddLockUnlock::isActive()
-{
-	return mThread != NULL;
-}
-
 hddLockUnlock::hddLockUnlockResponse hddLockUnlock::getResponse() {
     hddLockUnlockResponse response;
     EnterCriticalSection(&mData.mutex);

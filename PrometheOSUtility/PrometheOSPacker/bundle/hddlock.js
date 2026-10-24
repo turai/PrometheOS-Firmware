@@ -5,7 +5,7 @@ window.onload = function () {
 async function querydrive() {
     nonce = (Math.random() * 4294967295) - 2147483647;
     let content = document.getElementById("content");
-    await fetch(`http://192.168.1.66/api/drive.json?0&${nonce}`).catch(error => {
+    await Promethe.api(`drive.json?0&${nonce}`).catch(error => {
         content.innerHTML = "Failed to connect.";
     }).then(async response => {
         const json = await response.json();
@@ -24,7 +24,7 @@ async function setLocked(toStatus) {
     } else {
         button.innerHTML = "Unlocking...";
     }
-    await fetch(`http://192.168.1.66/api/hddlockunlock?${toStatus ? 1 : 0}&${nonce}`).then(async response => {
+    await Promethe.api(`hddlockunlock?${toStatus ? 1 : 0}&${nonce}`).then(async response => {
         const json = await response.json();
         switch (json.status) {
             case 0: button.innerHTML = "No result"; break;

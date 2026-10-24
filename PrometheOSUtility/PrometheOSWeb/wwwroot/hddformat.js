@@ -15,7 +15,7 @@ function init() {
 }
 async function querydrive(drive) {
     let content = document.getElementById("content");
-    await fetch(`http://192.168.1.66/api/drive.json?${drive}&${nonce}`).catch(error => {
+    await Promethe.api(`drive.json?${drive}&${nonce}`).catch(error => {
         content.innerHTML = "Failed to connect.";
     }).then(async response => {
         const json = await response.json();
@@ -39,7 +39,7 @@ async function veryConfirm() {
     confirmButton.setAttribute("disabled", true);
     confirmButton.setAttribute("onclick", "javascript:void(0)");
     const data = new FormData(form);
-    await fetch("http://192.168.1.66/api/formatdrive", {
+    await Promethe.api("formatdrive", {
         method: 'POST',
         body: data
     }).then(async response => {

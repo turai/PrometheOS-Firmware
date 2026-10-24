@@ -1869,13 +1869,16 @@
 				RelativePath=".\xboxinternals.h">
 			</File>
 			<File
+				RelativePath=".\xdonServer.cpp">
+			</File>
+			<File
+				RelativePath=".\xdonServer.h">
+			</File>
+			<File
 				RelativePath=".\xmvPlayer.cpp">
 			</File>
 			<File
 				RelativePath=".\xmvPlayer.h">
-			</File>
-			<File
-				RelativePath=".\xdonServer.cpp">
 			</File>
 			<Filter
 				Name="XKUtils"
@@ -1963,16 +1966,16 @@
 					RelativePath=".\Scenes\cerbiosIniEditorScene.h">
 				</File>
 				<File
-					RelativePath=".\Scenes\durationSelectorScene.cpp">
-				</File>
-				<File
-					RelativePath=".\Scenes\durationSelectorScene.h">
-				</File>
-				<File
 					RelativePath=".\Scenes\dlcSignerScene.cpp">
 				</File>
 				<File
 					RelativePath=".\Scenes\dlcSignerScene.h">
+				</File>
+				<File
+					RelativePath=".\Scenes\durationSelectorScene.cpp">
+				</File>
+				<File
+					RelativePath=".\Scenes\durationSelectorScene.h">
 				</File>
 				<File
 					RelativePath=".\Scenes\editFlowScene.cpp">
@@ -2482,9 +2485,6 @@
 					RelativePath=".\Scenes\snakeScene.h">
 				</File>
 				<File
-					RelativePath=".\Scenes\xdonLockoutScene.cpp">
-				</File>
-				<File
 					RelativePath=".\Scenes\soundPackSelectionScene.cpp">
 				</File>
 				<File
@@ -2501,6 +2501,12 @@
 				</File>
 				<File
 					RelativePath=".\Scenes\videoSettingsScene.h">
+				</File>
+				<File
+					RelativePath=".\Scenes\xdonLockoutScene.cpp">
+				</File>
+				<File
+					RelativePath=".\Scenes\xdonLockoutScene.h">
 				</File>
 				<File
 					RelativePath=".\Scenes\xecuter4SettingsScene.cpp">
@@ -2557,274 +2563,22 @@
 				<File
 					RelativePath=".\Threads\hddLockUnlock.cpp">
 				</File>
-			</Filter>
-		</Filter>
-		<Filter
-			Name="Media"
-			Filter="">
-		</Filter>
-		<Filter
-			Name="Header Files"
-			Filter="h;hpp;hxx;hm;inl;inc;xsd"
-			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}">
-			<File
-				RelativePath=".\alignment.h">
-			</File>
-			<File
-				RelativePath=".\audioPlayer.h">
-			</File>
-			<File
-				RelativePath=".\cerbiosIniHelper.h">
-			</File>
-			<File
-				RelativePath=".\component.h">
-			</File>
-			<File
-				RelativePath=".\context.h">
-			</File>
-			<File
-				RelativePath=".\crc32.h">
-			</File>
-			<File
-				RelativePath=".\drawing.h">
-			</File>
-			<File
-				RelativePath=".\drive.h">
-			</File>
-			<File
-				RelativePath=".\driveManager.h">
-			</File>
-			<File
-				RelativePath=".\extensions.h">
-			</File>
-			<File
-				RelativePath=".\fileSystem.h">
-			</File>
-			<File
-				RelativePath=".\ftpServer.h">
-			</File>
-			<File
-				RelativePath=".\globalDefines.h">
-			</File>
-			<File
-				RelativePath=".\globalTypes.h">
-			</File>
-			<File
-				RelativePath=".\harddrive.h">
-			</File>
-			<File
-				RelativePath=".\hddVscUnlocker.h">
-			</File>
-			<File
-				RelativePath=".\hdmiDevice.h">
-			</File>
-			<File
-				RelativePath=".\hdmiSettingsManager.h">
-			</File>
-			<File
-				RelativePath=".\httpServer.h">
-			</File>
-			<File
-				RelativePath=".\inputManager.h">
-			</File>
-			<File
-				RelativePath=".\json.h">
-			</File>
-			<File
-				RelativePath=".\math.h">
-			</File>
-			<File
-				RelativePath=".\meshUtility.h">
-			</File>
-			<File
-				RelativePath=".\modchip.h">
-			</File>
-			<File
-				RelativePath=".\modchipAladdin1mb.h">
-			</File>
-			<File
-				RelativePath=".\modchipAladdin2mb.h">
-			</File>
-			<File
-				RelativePath=".\modchipDummy.h">
-			</File>
-			<File
-				RelativePath=".\modchipModxo.h">
-			</File>
-			<File
-				RelativePath=".\modchipXchanger.h">
-			</File>
-			<File
-				RelativePath=".\modchipXecuter.h">
-			</File>
-			<File
-				RelativePath=".\modchipXenium.h">
-			</File>
-			<File
-				RelativePath=".\network.h">
-			</File>
-			<File
-				RelativePath=".\pointerMap.h">
-			</File>
-			<File
-				RelativePath=".\pointerVector.h">
-			</File>
-			<File
-				RelativePath=".\resources.h">
-			</File>
-			<File
-				RelativePath=".\rtcManager.h">
-			</File>
-			<File
-				RelativePath=".\settingsManager.h">
-			</File>
-			<File
-				RelativePath=".\socketUtility.h">
-			</File>
-			<File
-				RelativePath=".\ssfn.h">
-			</File>
-			<File
-				RelativePath=".\stb.h">
-			</File>
-			<File
-				RelativePath=".\stb_image.h">
-			</File>
-			<File
-				RelativePath=".\stb_image_write.h">
-			</File>
-			<File
-				RelativePath=".\stb_vorbis.cpp">
-			</File>
-			<File
-				RelativePath=".\stdafx.h">
-			</File>
-			<File
-				RelativePath=".\stringUtility.h">
-			</File>
-			<File
-				RelativePath=".\temperatureManager.h">
-			</File>
-			<File
-				RelativePath=".\theme.h">
-			</File>
-			<File
-				RelativePath=".\timeUtility.h">
-			</File>
-			<File
-				RelativePath=".\utils.h">
-			</File>
-			<File
-				RelativePath=".\versioning.h">
-			</File>
-			<File
-				RelativePath=".\videoSettingsScene.h">
-			</File>
-			<File
-				RelativePath=".\xboxConfig.h">
-			</File>
-			<File
-				RelativePath=".\xboxinternals.h">
-			</File>
-			<File
-				RelativePath=".\xdonServer.h">
-			</File>
-			<Filter
-				Name="Assets"
-				Filter="">
-				<Filter
-					Name="Web"
-					Filter="">
-					<File
-						RelativePath=".\Assets\Web\bootstrap_css.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\cerbiosini_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\cerbiosini_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\download_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\download_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\downloads_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\downloads_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\favicon_ico.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\flash_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\flash_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\hddformat_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\hddformat_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\hddformat_select_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\hddformat_select_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\hddlock_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\hddlock_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\index_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\index_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\launch_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\launch_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\main_css.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\remoteview_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\remoteview_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\remove_html.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\remove_js.h">
-					</File>
-					<File
-						RelativePath=".\Assets\Web\utilities_html.h">
-					</File>
-				</Filter>
-				<Filter
-					Name="Font"
-					Filter="">
-					<File
-						RelativePath=".\Assets\Font\freesans_sfn.h">
-					</File>
-				</Filter>
+				<File
+					RelativePath=".\Threads\hddLockUnlock.h">
+				</File>
+				<File
+					RelativePath=".\Threads\lcdRender.cpp">
+				</File>
+				<File
+					RelativePath=".\Threads\lcdRender.h">
+				</File>
 			</Filter>
 			<Filter
-				Name="XKUtils"
+				Name="Plugins"
 				Filter="">
+				<File
+					RelativePath=".\Plugins\PEProcess.cpp">
+				</File>
 				<File
 					RelativePath=".\Plugins\PEProcess.h">
 				</File>
@@ -2920,144 +2674,71 @@
 					RelativePath=".\DisplayDrivers\displaySPI2PARXenium.cpp">
 				</File>
 				<File
-					RelativePath=".\Scenes\lcdOptionsScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\ledColorSelectorScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\ledOptionsScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\mainScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\menuScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\miscellaneousOptionsScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\networkSettingsScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\regionSettingsScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\removeScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\restoreEepromFlowScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\restoreEepromScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\rtcScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\scene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\sceneManager.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\skinSelectionScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\snakeScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\soundPackSelectionScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\systemInfoScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\videoSettingsScene.h">
-				</File>
-				<File
-					RelativePath=".\Scenes\xdonLockoutScene.h">
-				</File>
-			</Filter>
-			<Filter
-				Name="Threads"
-				Filter="">
-				<File
-					RelativePath=".\Threads\countdown.h">
-				</File>
-				<File
-					RelativePath=".\Threads\driveMounter.h">
-				</File>
-				<File
-					RelativePath=".\Threads\flashBackup.h">
-				</File>
-				<File
-					RelativePath=".\Threads\flashBank.h">
-				</File>
-				<File
-					RelativePath=".\Threads\flashUpdate.h">
-				</File>
-				<File
-					RelativePath=".\Threads\hddFormat.h">
-				</File>
-				<File
-					RelativePath=".\Threads\hddInfo.h">
-				</File>
-				<File
-					RelativePath=".\Threads\hddLockUnlock.h">
-				</File>
-				<File
-					RelativePath=".\Threads\lcdRender.h">
-				</File>
-			</Filter>
-			<Filter
-				Name="Plugins"
-				Filter="">
-				<File
-					RelativePath=".\Plugins\PEProcess.h">
-				</File>
-				<File
-					RelativePath=".\Plugins\PESymbol.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displayDriver.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displayFactory.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displayHD44780Aladdin.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displayHD44780LPC.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displayHD44780Modxo.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displayHD44780Xecuter.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displayLCDXXXXLPC.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displayLCDXXXXModxo.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displaySPI2PARAladdin.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displaySPI2PARModxo.h">
-				</File>
-				<File
-					RelativePath=".\DisplayDrivers\displaySPI2PARSmartxx.h">
-				</File>
-				<File
 					RelativePath=".\DisplayDrivers\displaySPI2PARXenium.h">
 				</File>
+			</Filter>
+			<Filter
+				Name="ListItems"
+				Filter="">
 				<File
-					RelativePath=".\DisplayDrivers\displaySPI2PARXtremium.h">
+					RelativePath=".\ListItems\listItem.cpp">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItem.h">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemAction.cpp">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemAction.h">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemBool.cpp">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemBool.h">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemEnum.cpp">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemEnum.h">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemHex.cpp">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemHex.h">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemInteger.cpp">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemInteger.h">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemPath.cpp">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemPath.h">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemScene.cpp">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemScene.h">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemText.cpp">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemText.h">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemTitle.cpp">
+				</File>
+				<File
+					RelativePath=".\ListItems\listItemTitle.h">
 				</File>
 			</Filter>
 			<Filter
@@ -3067,7 +2748,7 @@
 					RelativePath=".\Xdon\definitions.h">
 				</File>
 				<File
-					RelativePath=".\Xdon\krnStructs.h">
+					RelativePath=".\Xdon\internal_structs.h">
 				</File>
 				<File
 					RelativePath=".\Xdon\structs.h">

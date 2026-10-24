@@ -32,7 +32,7 @@ void xdonLockoutScene::update()
 void xdonLockoutScene::render()
 {
 	int xPos, yPos;
-	char* clients, *bytesFmt, *bytesRead, *bytesWritten;
+	char *bytesFmt, *bytesRead, *bytesWritten;
 
 	component::panel(theme::getPanelFillColor(), theme::getPanelStrokeColor(), 16, 16, 688, 448);
 #ifndef TOOLS

@@ -2,7 +2,7 @@ window.onload = function () {
     listdrives();
 }
 async function listdrives() {
-    await fetch("http://192.168.1.66/api/drives.json").catch(error => {
+    await Promethe.api("drives.json").catch(error => {
         let content = document.getElementById("content");
         content.innerHTML = "Failed to connect.";
     }).then(async response => {

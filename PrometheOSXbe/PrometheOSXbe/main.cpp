@@ -166,7 +166,15 @@ utils::dataContainer* onGetCallback(const char* path, const char* query) {
         body = new utils::dataContainer((char*)&eeprom_html, sizeof(eeprom_html), sizeof(eeprom_html));
     } else if (isTools == false && stringUtility::equals(path, "\\eeprom.js", true)) {
         body = new utils::dataContainer((char*)&eeprom_js, sizeof(eeprom_js), sizeof(eeprom_js));
-    } else if (isTools == false && stringUtility::equals(path, "\\hddlock.html", true)) {
+    } else if (isTools == false && stringUtility::equals(path, "\\hddformat_select.html", true)) {
+		body = new utils::dataContainer((char*)&hddformat_select_html, sizeof(hddformat_select_html), sizeof(hddformat_select_html));
+	} else if (isTools == false && stringUtility::equals(path, "\\hddformat_select.js", true)) {
+		body = new utils::dataContainer((char*)&hddformat_select_js, sizeof(hddformat_select_js), sizeof(hddformat_select_js));
+	} else if (isTools == false && stringUtility::equals(path, "\\hddformat.html", true)) {
+		body = new utils::dataContainer((char*)&hddformat_html, sizeof(hddformat_html), sizeof(hddformat_html));
+	} else if (isTools == false && stringUtility::equals(path, "\\hddformat.js", true)) {
+		body = new utils::dataContainer((char*)&hddformat_js, sizeof(hddformat_js), sizeof(hddformat_js));
+	} else if (isTools == false && stringUtility::equals(path, "\\hddlock.html", true)) {
 		body = new utils::dataContainer((char*)&hddlock_html, sizeof(hddlock_html), sizeof(hddlock_html));
 	} else if (isTools == false && stringUtility::equals(path, "\\hddlock.js", true)) {
 		body = new utils::dataContainer((char*)&hddlock_js, sizeof(hddlock_js), sizeof(hddlock_js));
@@ -356,7 +364,64 @@ utils::dataContainer* onGetCallback(const char* path, const char* query) {
             return httpServer::generateResponse(200, "OK");
         }
         return httpServer::generateResponse(400, "Invalid controller key.");
-    }
+    } else if (isTools == false && stringUtility::equals(path, "\\api\\drives.json", true)) {
+		bool isDualHDDSetup = settingsManager::getDriveSetup() == 3;
+		char* usableDrivesJson = stringUtility::formatString("{\"primaryDrive\":1,\"secondaryDrive\":%d}", isDualHDDSetup);
+		body = new utils::dataContainer(usableDrivesJson, strlen(usableDrivesJson), strlen(usableDrivesJson));
+		free(usableDrivesJson);
+	} else if (isTools == false && stringUtility::equals(path, "\\api\\drive.json", true)) {
+		pointerVector<char*>* getParams = stringUtility::split(query, "&", true);
+		if (getParams->count() < 2) {
+			return httpServer::generateResponse(400, "Query must contain the drive idx and a random nonce");
+		}
+		bool driveIdx = stringUtility::toInt(getParams->get(0)) == 1;
+		int clientNonce = stringUtility::toInt(getParams->get(1));
+		delete(getParams);
+		// Store the random nonce the client includes,
+		// only the last one who called this endpoint 
+		// can call the "protected" endpoints (lock, format)
+		// Doesn't help much, but still prevents some direct api calls
+		ExpectedNonce = clientNonce;
+		hddInfo::startThread(driveIdx);
+		while (!hddInfo::completed() == true) {
+			Sleep(10);	
+		}
+		hddInfo::hddInfoResponse response = hddInfo::getResponse();
+		if (response != hddInfo::hddInfoResponseFailureEeprom && response != hddInfo::hddInfoResponseTimeout) {
+			bool isLocked = response == hddInfo::hddInfoResponseLocked;
+			char* driveInfoJson = stringUtility::formatString("{\"locked\":%d,\"model\":\"%s\",\"serial\":\"%s\"}", isLocked, hddInfo::getModel(), hddInfo::getSerial());
+			body = new utils::dataContainer(driveInfoJson, strlen(driveInfoJson), strlen(driveInfoJson));
+			free(driveInfoJson);
+		}
+		hddInfo::closeThread();
+	} else if (isTools == false && stringUtility::equals(path, "\\api\\hddlockunlock", true)) {
+		pointerVector<char*>* getParams = stringUtility::split(query, "&", true);
+		if (getParams->count() < 2) {
+			return httpServer::generateResponse(400, "Query must contain if the drive should be locked or unlocked, and the same nonce sent with the last drive info request");
+		}
+		if (xdonServer::hasConnectedClients()) {
+			return httpServer::generateResponse(503, "XDON is connected, HDD related functions are unavailable");
+		}
+		bool isLockReq = stringUtility::toInt(getParams->get(0)) == 1;
+		int clientNonce = stringUtility::toInt(getParams->get(1));
+		delete(getParams);
+		if (clientNonce != ExpectedNonce) {
+			return httpServer::generateResponse(403, "Invalid nonce.");
+		}
+		if (isLockReq) {
+			hddLockUnlock::startThread(hddLockUnlock::hddLockUnlockActionLock);
+		} else {
+			hddLockUnlock::startThread(hddLockUnlock::hddLockUnlockActionUnlock);
+		}
+		while (!hddLockUnlock::completed() == true) {
+			Sleep(10);
+		}
+		hddLockUnlock::hddLockUnlockResponse response = hddLockUnlock::getResponse();
+		hddLockUnlock::closeThread();
+		char* lockResultJson = stringUtility::formatString("{\"status\":%d}", response);
+		body = new utils::dataContainer(lockResultJson, strlen(lockResultJson), strlen(lockResultJson));
+		free(lockResultJson);
+	}
 
     if (body == NULL) {
         return httpServer::generateResponse(404, "Not Found");
@@ -574,7 +639,7 @@ utils::dataContainer* onPostCallback(const char* path, const char* query, pointe
             return httpServer::generateResponse(500, "Upload failed.");
         }
         return httpServer::generateResponse(200, "OK");
-    } else if (isTools == false stringUtility::equals(path, "\\api\\formatdrive", true)) {
+    } else if (isTools == false && stringUtility::equals(path, "\\api\\formatdrive", true)) {
 		if (formParts->count() != 2) {
 			return httpServer::generateResponse(400, "Unexpected form parts.");
 		}
@@ -1108,8 +1173,7 @@ void __cdecl main() {
     // free(name);
 
     temperatureManager::refresh(true);
-    
-    scene* scene;
+
     while (TRUE)
     {
 		context::getD3dDevice()->BeginScene();
@@ -1122,9 +1186,8 @@ void __cdecl main() {
         refreshInfo();
 
         sceneManager::lock();
-        scene = sceneManager::getScene();
-		scene->update();
-		scene->render();
+		sceneManager::getScene()->update();
+		sceneManager::getScene()->render();
 		sceneManager::unlock();
 
         context::processPendingScreenshot();

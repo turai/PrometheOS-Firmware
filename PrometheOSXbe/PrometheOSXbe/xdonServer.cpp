@@ -182,7 +182,7 @@ bool WINAPI xdonServer::serverThread(LPVOID lParam)
 				continue;
 			}
 			if (hddFormat::isActive()) {
-				utils::debugPrint("HDD is being (un)locked, ignoring request from FATXplorer");
+				utils::debugPrint("HDD is being formatted, ignoring request from FATXplorer");
 				continue;
 			}
 			result = processRequest(&mFakeClientData, &sender, sizeof(sender));
@@ -224,8 +224,6 @@ bool WINAPI xdonServer::clientThread(LPVOID lParam)
 	}
 	sceneManager::unlock();
 	int result;
-	fd_set fds;
-	fd_set xfds;
 	while (mStopRequested == false)
 	{
 		XDONRequest *request = (XDONRequest *)clientData->requestMemory;
