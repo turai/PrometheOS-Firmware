@@ -328,7 +328,7 @@ void component::textBox(const char* label, bool selected, bool disabled, horizAl
 }
 
 void component::textPercentBox(const char* label, bool selected, bool disabled, horizAlignment hAlign, int x, int y,
-    int width, int height, bool solidBg, uint32_t percent) {
+    int width, int height, bool solidBg, uint32_t percent, bool singleColor) {
     const int barPadding = 2;
 
     uint32_t textColor = selected ? theme::getTextPanelHoverTextColor() : theme::getTextPanelTextColor();
@@ -355,11 +355,13 @@ void component::textPercentBox(const char* label, bool selected, bool disabled, 
     }
     if (fillWidth > 0) {
         uint32_t barFillColor = theme::getPercentBarFillColor();
-        if (percent >= 95) {
-            barFillColor = theme::getPercentBarFillCriticalColor();
-        } else if (percent >= 80) {
-            barFillColor = theme::getPercentBarFillWarnColor();
-        }
+		if (!singleColor) {
+			if (percent >= 95) {
+				barFillColor = theme::getPercentBarFillCriticalColor();
+			} else if (percent >= 80) {
+				barFillColor = theme::getPercentBarFillWarnColor();
+			}
+		}
         drawing::drawHorizontalLine(barFillColor, barX, barY, fillWidth, barHeight);
     }
 

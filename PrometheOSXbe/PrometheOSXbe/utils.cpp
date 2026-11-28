@@ -108,6 +108,18 @@ void utils::debugPrint(const char* format, ...) {
 #endif
 }
 
+void utils::debugPrintSTACK(const char* format, ...) {
+#ifdef _DEBUG
+	char message[128];
+	va_list args;
+	va_start(args, format);
+	_vsnprintf(message, 128, format, args);
+	va_end(args);
+	message[127] = 0;
+	OutputDebugStringA(message);
+#endif
+}
+
 void* utils::mallocWithTerminator(uint32_t size) {
     char* result = (char*)malloc(size + 1);
     result[size] = 0;

@@ -34,6 +34,7 @@
 #include "launcherFlowScene.h"
 #include "dlcSignerScene.h"
 #include "xecuter4SettingsScene.h"
+#include "..\wirelessAdapterSetupScene.h"
 #include "xdonLockoutScene.h"
 
 #include "..\xboxConfig.h"
@@ -96,6 +97,7 @@ void sceneManager::pushScene(sceneItemEnum sceneItem) {
         sceneItems->add(new utils::intContainer(sceneItemAVSettingsScene));
         sceneItems->add(new utils::intContainer(sceneItemRegionSettingsScene));
         sceneItems->add(new utils::intContainer(sceneItemNetworkSettingsScene));
+		sceneItems->add(new utils::intContainer(sceneItemWirelessAdapterSetup));
         sceneItems->add(new utils::intContainer(sceneItemDateTimeScene));
 #ifndef TOOLS
         sceneItems->add(new utils::intContainer(sceneItemPrometheOsSettingsScene));
@@ -357,7 +359,10 @@ void sceneManager::pushScene(sceneItemEnum sceneItem) {
     } else if (sceneItem == sceneItemXecuter4SettingsScene) {
         sceneContainer* container = new sceneContainer(sceneItem, new xecuter4SettingsScene(), "Xecuter 4 Settings");
         addScene(container);
-    } else if (sceneItem == sceneItemXDONLockout) {
+	} else if (sceneItem == sceneItemWirelessAdapterSetup) {
+		sceneContainer* container = new sceneContainer(sceneItem, new wirelessAdapterSetupScene(), "Wireless adapter setup");
+		addScene(container);
+	} else if (sceneItem == sceneItemXDONLockout) {
 		sceneContainer* container = new sceneContainer(sceneItem, new xdonLockoutScene(), "XDON Lockout");
 		addScene(container);
 	}

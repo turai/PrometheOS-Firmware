@@ -10,7 +10,8 @@ enum filePickerType {
     filePickerTypeEeprom = 1,
     filePickerTypeUpdate = 2,
     filePickerTypeUpdateRecovery = 3,
-    filePickerTypeXbe = 4
+    filePickerTypeXbe = 4,
+	filePickerTypeRouter = 5,
 };
 
 class filePickerScene : public scene {

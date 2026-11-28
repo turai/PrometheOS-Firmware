@@ -117,7 +117,11 @@ pointerVector<fileSystem::FileInfoDetail*>* filePickerScene::getFileInfoDetails(
                     char* ext = fileSystem::getExtension(fileInfoDetail->path);
                     valid = stricmp(ext, ".xbe") == 0;
                     free(ext);
-                }
+				} else if (mFilePickerType == filePickerTypeRouter) {
+					char* ext = fileSystem::getExtension(fileInfoDetail->path);
+                    valid = stricmp(ext, ".bin") == 0;
+                    free(ext);
+				}
             }
 
             if (valid == false) {

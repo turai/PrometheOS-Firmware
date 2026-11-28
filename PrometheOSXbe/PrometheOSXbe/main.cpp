@@ -84,11 +84,11 @@ int mCounter = 0;
 utils::dataContainer* onGetCallback(const char* path, const char* query) {
     utils::dataContainer* body = NULL;
 
-#ifdef TOOLS
-    bool isTools = true;
-#else
+//#ifdef TOOLS
+//    bool isTools = true;
+//#else
     bool isTools = false;
-#endif
+//#endif
 
     if (stringUtility::equals(path, "\\", true)) {
         return httpServer::redirect();
@@ -139,11 +139,11 @@ utils::dataContainer* onGetCallback(const char* path, const char* query) {
         body = new utils::dataContainer((char*)&downloads_js, sizeof(downloads_js), sizeof(downloads_js));
 #endif
     } else if (stringUtility::equals(path, "\\index.html", true)) {
-#ifdef TOOLS
-        body = new utils::dataContainer((char*)&index_tools_html, sizeof(index_tools_html), sizeof(index_tools_html));
-#else
+//#ifdef TOOLS
+//        body = new utils::dataContainer((char*)&index_tools_html, sizeof(index_tools_html), sizeof(index_tools_html));
+//#else
         body = new utils::dataContainer((char*)&index_html, sizeof(index_html), sizeof(index_html));
-#endif
+//#endif
     } else if (stringUtility::equals(path, "\\index.js", true)) {
 #ifdef TOOLS
         body = new utils::dataContainer((char*)&index_tools_js, sizeof(index_tools_js), sizeof(index_tools_js));
@@ -454,11 +454,11 @@ utils::dataContainer* onGetCallback(const char* path, const char* query) {
 utils::dataContainer* onPostCallback(const char* path, const char* query, pointerVector<FormPart*>* formParts) {
     utils::debugPrint("Post reciecved\n");
 
-#ifdef TOOLS
-    bool isTools = true;
-#else
+// #ifdef TOOLS
+//    bool isTools = true;
+//#else
     bool isTools = false;
-#endif
+//#endif
 
     if (stringUtility::equals(path, "\\api\\upload", true)) {
         if (formParts->count() != 2) {
@@ -1147,13 +1147,6 @@ void __cdecl main() {
 
     lcdRender::startThread();
     sdcard::init();
-
-    sceneManager::lock();
-    sceneManager::pushScene(sceneItemMainScene);
-    if (settingsManager::hasAutoBootBank() == true) {
-        sceneManager::pushScene(sceneItemAutoBootScene);
-    }
-    sceneManager::unlock();
 
     char* skinName = settingsManager::getSkinName();
     theme::loadSkin(skinName);

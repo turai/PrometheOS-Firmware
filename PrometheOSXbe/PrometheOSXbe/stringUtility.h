@@ -31,6 +31,7 @@ class stringUtility {
     static int toInt(const char* value);
     static int hexCharToInt(char c);
     static uint32_t hexToUInt(const char* value);
+	static int stringUtility::hexCharsToBytes(const char* hexChars, unsigned long hexCharsLen, unsigned char* out, unsigned long outLen);
     static char* formatSize(uint64_t size);
     static char* formatIp(uint32_t ip);
     static char* formatVersion(uint32_t version);

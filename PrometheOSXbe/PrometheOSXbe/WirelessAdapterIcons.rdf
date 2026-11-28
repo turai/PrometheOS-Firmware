@@ -1,0 +1,6 @@
+Texture SignalQuality {
+	Width 256
+	Height 32
+	Source Assets\Textures\WirelessAdapter\Signal.tga
+	Levels 0
+}

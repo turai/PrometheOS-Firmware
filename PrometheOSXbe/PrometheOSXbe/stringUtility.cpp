@@ -318,6 +318,16 @@ int stringUtility::hexCharToInt(char c) {
     }
 }
 
+int stringUtility::hexCharsToBytes(const char* hexChars, unsigned long hexCharsLen, unsigned char* out, unsigned long outLen) {
+	if (hexCharsLen % 2 != 0 || hexCharsLen / 2 > outLen) {
+		return -1;
+	}
+	for (unsigned long i = 0; i < hexCharsLen / 2; i++) {
+		out[i] = (unsigned char)((hexCharToInt(hexChars[i * 2]) << 4) | hexCharToInt(hexChars[i * 2 + 1]));
+	}
+	return hexCharsLen / 2;
+}
+
 uint32_t stringUtility::hexToUInt(const char* value) {
     uint32_t result = 0;
     for (uint32_t i = 0; i < strlen(value); ++i) {

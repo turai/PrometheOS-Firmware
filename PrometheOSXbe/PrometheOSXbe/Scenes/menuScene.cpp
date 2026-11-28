@@ -183,6 +183,8 @@ void menuScene::render() {
                 menuText = strdup("DLC / Update Signer");
             } else if (sceneItem == sceneItemXecuter4SettingsScene) {
                 menuText = strdup("Xecuter 4 Settings");
+			} else if (sceneItem == sceneItemWirelessAdapterSetup) {
+				menuText = strdup("Wireless Adapter");
             } else {
                 menuText = strdup("");
             }

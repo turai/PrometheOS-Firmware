@@ -20,5 +20,5 @@ class component {
     static void textBox(const char* label, bool selected, bool disabled, horizAlignment hAlign, int x, int y, int width,
         int height, bool vAlignTop, bool solidBg, bool extraSmallFont);
     static void textPercentBox(const char* label, bool selected, bool disabled, horizAlignment hAlign, int x, int y,
-        int width, int height, bool solidBg, uint32_t percent);
+        int width, int height, bool solidBg, uint32_t percent, bool singleColor = false);
 };

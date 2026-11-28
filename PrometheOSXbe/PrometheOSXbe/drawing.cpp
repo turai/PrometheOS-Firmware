@@ -424,6 +424,7 @@ void drawing::measureBitmapString(bitmapFont* font, const char* message, int* wi
         if (stringUtility::equals(currentChar, "\n", false) == true) {
             xPos = 0;
             yPos += font->lineHeight;
+			free(currentChar);
             continue;
         }
 
@@ -431,6 +432,7 @@ void drawing::measureBitmapString(bitmapFont* font, const char* message, int* wi
         math::rectI* rect = font->charMap->get(unicodeString);
         free(unicodeString);
         if (rect == NULL) {
+			free(currentChar);
             continue;
         }
 

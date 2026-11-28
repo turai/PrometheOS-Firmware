@@ -11,6 +11,21 @@
 
 </div>
 
+# Fork details
+- HDD locking and formatting exposed on the webui
+- Built in XDON server
+- Wireless adapter configuration
+  
+    Still a bit clunky, either submit PRs or wait until I get annoyed enough.
+    Create xppSecrets.h then define the 3 secrets using C octal format, otherwise it won't build. Ask your clanker to convert them from your earlier extraction or do it yourself.
+    ```cpp
+    #pragma once
+
+    #define XPP_SECRET_HMAC_KEY "\000\000\000"
+    #define XPP_SECRET_HMAC_SALT "\000\000\000"
+    #define XPP_SECRET_COPYRIGHT "\000\000\000"
+    ```
+
 <div>
 
 Please see below for instructions regarding PrometheOS and how to use.

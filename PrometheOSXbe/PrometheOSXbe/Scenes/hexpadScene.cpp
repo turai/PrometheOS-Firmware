@@ -15,6 +15,24 @@ hexpadScene::hexpadScene(hexpadType hexpadType, const char* title, const char* l
     mSelectedControl = 17;
     mHexpadType = hexpadType;
     mMaxLen = hexpadType == hexpadTypeIGR ? 4 : 6;
+	switch (hexpadType) {
+		case hexpadTypeCoeff:
+		case hexpadTypeColor:
+			mMaxLen = 6;
+			break;
+		case hexpadTypeIGR:
+			mMaxLen = 4;
+			break;
+		case hexpadTypeWep64Key:
+			mMaxLen = 10;
+			break;
+		case hexpadTypeWep128Key:
+			mMaxLen = 23;
+			break;
+		case hexpadTypeBssid:
+			mMaxLen = 12;
+			break;
+	}
     mTitle = strdup(title);
     mLabel = strdup(label);
     mText = strdup(text);

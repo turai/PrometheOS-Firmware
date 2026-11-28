@@ -65,6 +65,7 @@ enum sceneItemEnum {
     sceneItemKeyboardScene,
     sceneItemFrontLedSelectorScene,
     sceneItemXecuter4SettingsScene,
+	sceneItemWirelessAdapterSetup,
     sceneItemXDONLockout,
 };
 

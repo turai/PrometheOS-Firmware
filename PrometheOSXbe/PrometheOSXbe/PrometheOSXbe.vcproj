@@ -36,6 +36,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -98,6 +99,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8i.lib d3dx8.lib xgraphics.lib dsound.lib dmusici.lib xactengi.lib xsndtrk.lib xvoice.lib xonlines.lib xboxkrnl.lib xbdm.lib xperf.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -161,6 +163,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8i.lib d3dx8.lib xgraphics.lib dsound.lib dmusici.lib xactengi.lib xsndtrk.lib xvoice.lib xonlines.lib xboxkrnl.lib xbdm.lib xperf.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -224,6 +227,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -285,6 +289,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8ltcg.lib d3dx8.lib xgraphicsltcg.lib dsound.lib dmusicltcg.lib xactengltcg.lib xsndtrk.lib xvoice.lib xonlines.lib xboxkrnl.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -344,6 +349,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -407,6 +413,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -466,6 +473,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -529,6 +537,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -590,6 +599,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -649,6 +659,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -712,6 +723,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -771,6 +783,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -832,6 +845,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -895,6 +909,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -954,6 +969,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -1017,6 +1033,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -1076,6 +1093,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -1139,6 +1157,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -1200,6 +1219,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -1259,6 +1279,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -1320,6 +1341,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -1344,6 +1366,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(OutDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS-Tools.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -1383,6 +1406,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -1442,6 +1466,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsoundd.lib xapilibd.lib d3d8d.lib d3dx8d.lib xgraphicsd.lib dmusicd.lib xactengd.lib xsndtrkd.lib xvoiced.lib xonlined.lib xboxkrnl.lib xbdm.lib xmvd.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="2"
@@ -1505,6 +1530,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
+				AdditionalOptions="/SECTION:.text,ERW /SECTION:XNET,ERW"
 				AdditionalDependencies="dsound.lib xapilib.lib d3d8.lib d3dx8.lib xgraphics.lib dsound.lib dmusic.lib xacteng.lib xsndtrk.lib xvoice.lib xonline.lib xboxkrnl.lib xmv.lib"
 				OutputFile="$(OutDir)/$(ProjectName).exe"
 				LinkIncremental="1"
@@ -2752,6 +2778,112 @@
 				</File>
 				<File
 					RelativePath=".\Xdon\structs.h">
+				</File>
+			</Filter>
+			<Filter
+				Name="XPP"
+				Filter="">
+				<File
+					RelativePath=".\trampoline.cpp">
+				</File>
+				<File
+					RelativePath=".\trampoline.h">
+				</File>
+				<File
+					RelativePath=".\WirelessAdapterIcons.rdf">
+					<FileConfiguration
+						Name="Debug-Tools|Xbox">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="Bundling Wireless UI textures"
+							CommandLine="bundler &quot;$(InputPath)&quot; -h &quot;$(OutDir)\WirelessAdapterIcons.h&quot; -o &quot;$(OutDir)\WirelessAdapterIcons.xpr&quot;"
+							AdditionalDependencies="$(InputDir)\Assets\Textures\WirelessAdapter\Signal.tga"
+							Outputs="$(OutDir)\WirelessAdapterIcons.xpr;$(OutDir)\WirelessAdapterIcons.h"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath=".\wirelessAdapterSetupScene.cpp">
+				</File>
+				<File
+					RelativePath=".\wirelessAdapterSetupScene.h">
+				</File>
+				<File
+					RelativePath=".\xnet.h">
+				</File>
+				<File
+					RelativePath=".\xppAdapterInfo.cpp">
+				</File>
+				<File
+					RelativePath=".\xppAdapterInfo.h">
+				</File>
+				<File
+					RelativePath=".\xppBeacon.cpp">
+				</File>
+				<File
+					RelativePath=".\xppBeacon.h">
+				</File>
+				<File
+					RelativePath=".\xppCommand.cpp">
+				</File>
+				<File
+					RelativePath=".\xppCommand.h">
+				</File>
+				<File
+					RelativePath=".\xppConnect.cpp">
+				</File>
+				<File
+					RelativePath=".\xppConnect.h">
+				</File>
+				<File
+					RelativePath=".\xppFirmwareUpgrade.cpp">
+				</File>
+				<File
+					RelativePath=".\xppFirmwareUpgrade.h">
+				</File>
+				<File
+					RelativePath=".\xppHandshake.cpp">
+				</File>
+				<File
+					RelativePath=".\xppHandshake.h">
+				</File>
+				<File
+					RelativePath=".\xppNetworkList.cpp">
+				</File>
+				<File
+					RelativePath=".\xppNetworkList.h">
+				</File>
+				<File
+					RelativePath=".\xppReboot.cpp">
+				</File>
+				<File
+					RelativePath=".\xppReboot.h">
+				</File>
+				<File
+					RelativePath=".\xppReset.cpp">
+				</File>
+				<File
+					RelativePath=".\xppReset.h">
+				</File>
+				<File
+					RelativePath=".\xppSecrets.h">
+				</File>
+				<File
+					RelativePath=".\xppSettings.cpp">
+				</File>
+				<File
+					RelativePath=".\xppSettings.h">
+				</File>
+				<File
+					RelativePath=".\xppSocket.cpp">
+				</File>
+				<File
+					RelativePath=".\xppSocket.h">
+				</File>
+				<File
+					RelativePath=".\xppThread.cpp">
+				</File>
+				<File
+					RelativePath=".\xppThread.h">
 				</File>
 			</Filter>
 		</Filter>

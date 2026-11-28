@@ -7,7 +7,10 @@
 enum hexpadType {
     hexpadTypeCoeff = 0,
     hexpadTypeIGR = 1,
-    hexpadTypeColor = 2
+    hexpadTypeColor = 2,
+	hexpadTypeWep64Key = 3,
+	hexpadTypeWep128Key = 4,
+	hexpadTypeBssid = 5,
 };
 
 class hexpadScene : public scene {

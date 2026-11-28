@@ -79,6 +79,7 @@ class utils {
     static void uSleep(uint64_t timeout);
     static void byteSwap16(uint8_t* buf, uint32_t size);
     static void debugPrint(const char* format, ...);
+	static void debugPrintSTACK(const char* format, ...);
     static void* mallocWithTerminator(uint32_t size);
     static void* mallocCopyWithTerminator(const void* source, uint32_t size, uint32_t copySize);
     static void warmreboot();
