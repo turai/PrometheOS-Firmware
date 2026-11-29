@@ -15,10 +15,12 @@
 - HDD locking and formatting exposed on the webui
 - Built in XDON server
 - Wireless adapter configuration
+
+     **I don't consider this particularly stable yet, however most features work.**
   
     Still a bit clunky, either submit PRs or wait until I get annoyed enough.
     Create xppSecrets.h then define the 3 secrets using C octal format, otherwise it won't build. Ask your clanker to convert them from your earlier extraction or do it yourself.
-    **This is not yet stable - backing out from the wireless setup UI halts the CPU. Probably has something to do with the trampoline, will be fixed shortly.**
+
     ```cpp
     #pragma once
 

@@ -1,6 +1,7 @@
 #include <xtl.h>
 #include "trampoline.h"
 #include "utils.h"
+#include "xnet.h"
 
 const NOP = 0x90;
 const JMP = 0xe9;
@@ -15,7 +16,7 @@ Trampoline::Trampoline(void* targetMethod, unsigned char takenBytes, void* hookM
 	}
 	this->targetMethod = (char*)targetMethod;
 	this->takenBytes = takenBytes;
-	memcpy(this->originalBytes, targetMethod, takenBytes);
+	memcpy(this->originalBytes, targetMethod, 8);
 	memcpy(this->trampoline, this->targetMethod, takenBytes);
 	this->trampoline[takenBytes] = 0xe9;
 	*(unsigned long*)&this->trampoline[takenBytes + 1] = (unsigned long)(this->targetMethod + takenBytes) - (unsigned long)(this->trampoline + takenBytes + 5);
@@ -40,9 +41,13 @@ void Trampoline::mmxStore8(void* dest, const void* source) {
 }
 
 void Trampoline::activate() {
+	KIRQL irql = KeRaiseIrqlToDpcLevel();
 	this->mmxStore8(this->targetMethod, this->patchBytes);
+	KeLowerIrql(irql);
 }
 
 void Trampoline::deactivate() {
+	KIRQL irql = KeRaiseIrqlToDpcLevel();
 	this->mmxStore8(this->targetMethod, this->originalBytes);
+	KeLowerIrql(irql);
 }
