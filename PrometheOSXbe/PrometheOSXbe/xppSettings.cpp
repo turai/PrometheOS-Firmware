@@ -1,4 +1,5 @@
 #include "xppSettings.h"
+#include "utils.h"
 
 unsigned long xppSettingsTLV::write(unsigned char *buf)
 {

@@ -1,4 +1,5 @@
 #include "xppAdapterInfo.h"
+#include "utils.h"
 
 unsigned long xppAdapterInfoTLV::write(unsigned char *buf)
 {

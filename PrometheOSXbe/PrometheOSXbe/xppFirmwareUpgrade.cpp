@@ -1,4 +1,5 @@
 #include "xppFirmwareUpgrade.h"
+#include "utils.h"
 #include <xtl.h>
 
 typedef struct XBOX_SHA_CTX

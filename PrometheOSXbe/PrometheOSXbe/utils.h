@@ -4,6 +4,17 @@
 #include "pointerVector.h"
 #include <string>
 
+
+#define ASSERT(cond)                                                                                                   \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        if (!(cond))                                                                                                   \
+        {                                                                                                              \
+            __asm { int 3 }                                                                                            \
+            ;                                                                                                          \
+        }                                                                                                              \
+    } while (0);
+
 class utils {
   public:
     typedef struct widgetContainer {

@@ -5,8 +5,9 @@
 const NOP = 0x90;
 const JMP = 0xe9;
 
-// only expected to be used with 8 bytes atm
+// only expected to be used with at most 8 bytes atm
 Trampoline::Trampoline(void* targetMethod, unsigned char takenBytes, void* hookMethod) {
+	ASSERT(takenBytes <= 8);
 	unsigned char* targetMethodThunkInspection = (unsigned char*)targetMethod;
 	if (targetMethodThunkInspection[0] == JMP) {
 		utils::debugPrint("Trampoline was given a thunk target\n");
@@ -18,7 +19,7 @@ Trampoline::Trampoline(void* targetMethod, unsigned char takenBytes, void* hookM
 	memcpy(this->trampoline, this->targetMethod, takenBytes);
 	this->trampoline[takenBytes] = 0xe9;
 	*(unsigned long*)&this->trampoline[takenBytes + 1] = (unsigned long)(this->targetMethod + takenBytes) - (unsigned long)(this->trampoline + takenBytes + 5);
-	memset(this->patchBytes, NOP, sizeof(this->patchBytes));
+	memcpy(this->patchBytes, this->targetMethod, 8);
 	this->patchBytes[0] = JMP;
 	*(unsigned long*)&this->patchBytes[1] = (unsigned long)hookMethod - ((unsigned long)this->targetMethod + 5);
 }

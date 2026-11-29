@@ -62,7 +62,7 @@ xppSocket::xppSocket()
     // only hook when this "socket" is used
     if (gTrampoline == NULL)
     {
-        gTrampoline = new Trampoline((void *)gCXnEnetRecvXDKVAddr, 8, (void *)&xppSocket::CXnEnetRecvInterceptor);
+        gTrampoline = new Trampoline((void *)gCXnEnetRecvXDKVAddr, 5, (void *)&xppSocket::CXnEnetRecvInterceptor);
     }
     gTrampoline->activate();
     XNetGetTitleXnAddr(&this->xna);

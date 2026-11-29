@@ -61,6 +61,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -125,6 +126,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				IncludeDebugInfo="TRUE"
@@ -189,6 +191,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				IncludeDebugInfo="TRUE"
@@ -253,6 +256,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -315,6 +319,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -374,6 +379,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -439,6 +445,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -498,6 +505,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -563,6 +571,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -625,6 +634,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -684,6 +694,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -749,6 +760,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -808,6 +820,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -870,6 +883,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -935,6 +949,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -994,6 +1009,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -1059,6 +1075,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -1118,6 +1135,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -1183,6 +1201,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -1245,6 +1264,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -1304,6 +1324,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -1366,7 +1387,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
-				AdditionalOptions="/insertfile:&quot;$(OutDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS-Tools.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -1432,6 +1453,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS-Tools.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"
@@ -1491,6 +1513,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x40000"
 				IncludeDebugInfo="TRUE"
@@ -1556,6 +1579,7 @@
 				ForceCopy="TRUE"/>
 			<Tool
 				Name="XboxImageTool"
+				AdditionalOptions="/insertfile:&quot;$(ProjectDir)\WirelessAdapterIcons.xpr&quot;,WirelessAdapterIcons"
 				FileName="$(TargetDir)PrometheOS.xbe"
 				StackSize="0x20000"
 				LimitAvailableMemoryTo64MB="FALSE"

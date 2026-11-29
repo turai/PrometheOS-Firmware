@@ -3,16 +3,6 @@
 #include "xnet.h"
 #include <xtl.h>
 
-#define ASSERT(cond)                                                                                                   \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        if (!(cond))                                                                                                   \
-        {                                                                                                              \
-            __asm { int 3 }                                                                                              \
-            ;                                                                                                          \
-        }                                                                                                              \
-    } while (0);
-
 inline unsigned long strnlen(const char *str, unsigned long maxlen)
 {
     const char *nulPos = (const char *)memchr(str, 0, maxlen);
