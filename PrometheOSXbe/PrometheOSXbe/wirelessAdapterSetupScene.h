@@ -8,13 +8,13 @@
 
 class wirelessAdapterSetupScene : public scene
 {
-public:
+  public:
     wirelessAdapterSetupScene();
     ~wirelessAdapterSetupScene();
     void update();
     void render();
 
-private:
+  private:
     static void loadTextures();
 
     static void onFilePickerClosingCallback(sceneResult result, void *context, scene *scene);
@@ -81,9 +81,10 @@ private:
         unsigned char ssid[33];
         unsigned char signal;
         securityIndicator indicator;
+        bool isInfrastructure;
+        unsigned char channel;
     };
-    union
-    {
+    union {
         struct
         {
         } cableUnplugged;

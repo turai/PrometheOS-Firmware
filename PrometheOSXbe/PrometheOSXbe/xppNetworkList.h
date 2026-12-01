@@ -22,19 +22,27 @@ class xppNetworkListRequest : public xppCommand
 
 enum PhyMode
 {
-    a = 0x00,
-    b = 0x01,
+    b = 0x00,
+    a = 0x01,
     g = 0x02,
+};
+
+enum SecurityStatus
+{
+    ssOpen = 0x02,
+    ssPrivacy = 0x04,
+    ssWpa = 0x10,
+    ssWpa2 = 0x20,
 };
 
 struct WirelessNetwork
 {
     unsigned char bssid[6];
-    bool hasAuthentication;
+    bool isInfrastructure;
     unsigned char ssid[32];
     PhyMode phyMode;
     unsigned char channel;
-    SecurityCapability securityCapabilities;
+    SecurityStatus securityStatus;
     CipherCapability cipherCapabilities;
     unsigned char signal;
     char supportedRates[8];

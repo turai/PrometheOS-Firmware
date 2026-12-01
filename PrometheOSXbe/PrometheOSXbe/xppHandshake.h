@@ -28,8 +28,8 @@ enum CipherCapability
 enum RadioModeCapability
 {
     cap80211B = 0x01,
-    cap80211G = 0x02,
-    capAdHoc = 0x04,
+    cap80211A = 0x02,
+    cap80211G = 0x04,
 };
 
 enum OperatingMode

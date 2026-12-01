@@ -10,9 +10,9 @@ const NETWORKS_OFFSET = NUM_NETWORKS_OFFSET + NUM_NETWORKS_LEN;
 
 const BSSID_OFFSET = 0;
 const BSSID_LEN = 6;
-const HAS_AUTHENTICATION_OFFSET = BSSID_OFFSET + BSSID_LEN;
-const HAS_AUTHENTICATION_LEN = 1;
-const SSID_LEN_OFFSET = HAS_AUTHENTICATION_OFFSET + HAS_AUTHENTICATION_LEN;
+const IS_INFRASTRUCTURE_OFFSET = BSSID_OFFSET + BSSID_LEN;
+const IS_INFRASTRUCTURE_LEN = 1;
+const SSID_LEN_OFFSET = IS_INFRASTRUCTURE_OFFSET + IS_INFRASTRUCTURE_LEN;
 const SSID_LEN_LEN = 1;
 const SSID_OFFSET = SSID_LEN_OFFSET + SSID_LEN_LEN;
 const SSID_LEN = 32;
@@ -38,7 +38,7 @@ xppNetworkListResponse::xppNetworkListResponse(const unsigned char *buf)
     {
         WirelessNetwork *network = &this->networks[i];
         memcpy(network->bssid, buf + BSSID_OFFSET, BSSID_LEN);
-        network->hasAuthentication = *(unsigned char *)(buf + HAS_AUTHENTICATION_OFFSET) == 1;
+        network->isInfrastructure = *(unsigned char *)(buf + IS_INFRASTRUCTURE_OFFSET) == 1;
         char ssidLen = *(unsigned char *)(buf + SSID_LEN_OFFSET);
         memcpy(network->ssid, buf + SSID_OFFSET, ssidLen);
         if (ssidLen < 32)
@@ -47,7 +47,7 @@ xppNetworkListResponse::xppNetworkListResponse(const unsigned char *buf)
         }
         network->phyMode = (PhyMode) * (unsigned char *)(buf + PHY_MODE_OFFSET);
         network->channel = *(unsigned char *)(buf + CHANNEL_OFFSET);
-        network->securityCapabilities = (SecurityCapability) * (unsigned char *)(buf + SEC_CAPS_OFFSET);
+        network->securityStatus = (SecurityStatus) * (unsigned char *)(buf + SEC_CAPS_OFFSET);
         network->cipherCapabilities = (CipherCapability) * (unsigned char *)(buf + CIPHER_CAPS_OFFSET);
         network->signal = *(unsigned char *)(buf + SIGNAL_OFFSET);
         memcpy(network->supportedRates, buf + SUPPORTED_RATES_OFFSET, SUPPORTED_RATES_LEN);

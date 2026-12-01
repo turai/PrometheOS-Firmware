@@ -55,8 +55,7 @@ enum NetworkSecurityType
     nstWpaPsk
 };
 
-listItemEnum *
-wirelessAdapterSetupScene::createNetworkSecurityTypeEnum(wirelessAdapterSetupScene *ctx)
+listItemEnum *wirelessAdapterSetupScene::createNetworkSecurityTypeEnum(wirelessAdapterSetupScene *ctx)
 {
     listItemEnum *securityType = new listItemEnum(0, "Security:", ctx, &wirelessAdapterSetupScene::onGetSecurityType,
                                                   &wirelessAdapterSetupScene::onSetSecurityType);
@@ -277,7 +276,7 @@ void wirelessAdapterSetupScene::onPasswordInputFieldClosingCallback(sceneResult 
 wirelessAdapterSetupScene::wirelessAdapterSetupScene()
 {
     wirelessAdapterSetupScene::loadTextures();
-	this->adapterState = networkAdapter::naNone;
+    this->adapterState = networkAdapter::naNone;
 
     if (context::getNetworkInitialized())
     {
@@ -447,14 +446,18 @@ void wirelessAdapterSetupScene::update()
                             len = strnlen((const char *)xppNetwork->ssid, 32);
                             memcpy(network->ssid, xppNetwork->ssid, len);
                             network->signal = xppNetwork->signal;
-                            if (xppNetwork->hasAuthentication)
+                            network->isInfrastructure = xppNetwork->isInfrastructure;
+                            network->channel = min(max(xppNetwork->channel, 1), 14);
+                            if (xppNetwork->securityStatus & (ssWpa | ssWpa2))
                             {
-                                if ((xppNetwork->securityCapabilities & (scWpa1RsnCapable | scWpaCcmpAes)) &&
-                                    (xppNetwork->cipherCapabilities & (cWpaCcmpAes | cWpaTkip | cWpa2CcmpAes)))
+                                if (xppNetwork->cipherCapabilities & (cWpaCcmpAes | cWpaTkip | cWpa2CcmpAes))
                                 {
                                     network->indicator = siWPA;
                                     continue;
                                 }
+                            }
+                            if (xppNetwork->securityStatus & ssPrivacy)
+                            {
                                 if (xppNetwork->cipherCapabilities & cWep128)
                                 {
                                     network->indicator = siWEP128;
@@ -647,7 +650,7 @@ void wirelessAdapterSetupScene::update()
             memset(&this->uiState.networkConnect, 0x00, sizeof(this->uiState.networkConnect));
             this->uiState.networkConnect.authType = atOpenNetwork;
             this->uiState.networkConnect.cipher = cNone;
-			this->uiState.networkConnect.mode = comInfrastructure;
+            this->uiState.networkConnect.mode = comInfrastructure;
             this->uiState.networkConnect.channel = 1;
             this->uiState.networkConnect.modeList = wirelessAdapterSetupScene::createModeEnum(this);
             this->uiState.networkConnect.securityType = wirelessAdapterSetupScene::createNetworkSecurityTypeEnum(this);
@@ -682,8 +685,8 @@ void wirelessAdapterSetupScene::update()
                 this->uiState.networkConnect.cipher = cNone;
                 break;
             }
-            this->uiState.networkConnect.mode = comInfrastructure;
-            this->uiState.networkConnect.channel = 1;
+            this->uiState.networkConnect.mode = selectedNetwork.isInfrastructure ? comInfrastructure : comAdHoc;
+            this->uiState.networkConnect.channel = selectedNetwork.channel;
             this->uiState.networkConnect.modeList = wirelessAdapterSetupScene::createModeEnum(this);
             this->uiState.networkConnect.securityType = wirelessAdapterSetupScene::createNetworkSecurityTypeEnum(this);
             this->uiState.networkConnect.channelList = wirelessAdapterSetupScene::createChannelEnum(this);
@@ -835,16 +838,16 @@ void wirelessAdapterSetupScene::update()
                 channelTlv->setChannel(this->uiState.networkConnect.channel);
                 connectRequest->addTLV((xppConnectTLV *)channelTlv);
             }
-			xppConnectTLVWpaAuthenc *wpaAuthEncTlv = new xppConnectTLVWpaAuthenc();
+            xppConnectTLVWpaAuthenc *wpaAuthEncTlv = new xppConnectTLVWpaAuthenc();
             xppConnectTLVInitialEncType *encTypeTlv = new xppConnectTLVInitialEncType();
             if (this->uiState.networkConnect.authType == atOpenNetwork && this->uiState.networkConnect.cipher == cNone)
             {
-				wpaAuthEncTlv->setWpaAuthEncoding(waeOpen);
+                wpaAuthEncTlv->setWpaAuthEncoding(waeOpen);
                 encTypeTlv->setInitialEncodingType(ietOpen);
             }
             else if (this->uiState.networkConnect.authType == atWep && this->uiState.networkConnect.cipher == cWep64)
             {
-				wpaAuthEncTlv->setWpaAuthEncoding(waeOpen);
+                wpaAuthEncTlv->setWpaAuthEncoding(waeOpen);
                 encTypeTlv->setInitialEncodingType(ietWep64);
                 unsigned char key[5];
                 stringUtility::hexCharsToBytes((const char *)this->uiState.networkConnect.key, 10, key, 5);
@@ -854,7 +857,7 @@ void wirelessAdapterSetupScene::update()
             }
             else if (this->uiState.networkConnect.authType == atWep && this->uiState.networkConnect.cipher == cWep128)
             {
-				wpaAuthEncTlv->setWpaAuthEncoding(waeOpen);
+                wpaAuthEncTlv->setWpaAuthEncoding(waeOpen);
                 encTypeTlv->setInitialEncodingType(ietWep128);
                 unsigned char key[13];
                 stringUtility::hexCharsToBytes((const char *)this->uiState.networkConnect.key, 26, key, 13);
@@ -871,7 +874,7 @@ void wirelessAdapterSetupScene::update()
                 wpaKeyTlv->setKey((unsigned char *)this->uiState.networkConnect.key);
                 connectRequest->addTLV((xppConnectTLV *)wpaKeyTlv);
             }
-			connectRequest->addTLV((xppConnectTLV *)wpaAuthEncTlv);
+            connectRequest->addTLV((xppConnectTLV *)wpaAuthEncTlv);
             connectRequest->addTLV((xppConnectTLV *)encTypeTlv);
             networkAdapter::requestState(networkAdapter::naConnectRequest, (xppCommand *)connectRequest);
             networkAdapter::unlockStateMachine();
