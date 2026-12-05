@@ -7,6 +7,7 @@
 #include "xdonServer.h"
 #include "utils.h"
 #include "xboxinternals.h"
+#include "xmvPlayer.h"
 
 const DWORD PHYSICAL_MEMORY_ATTRS = MAKE_XALLOC_ATTRIBUTES(
 	0, FALSE, FALSE, FALSE, eXALLOCAllocatorId_GameMin,
@@ -175,7 +176,8 @@ bool WINAPI xdonServer::serverThread(LPVOID lParam)
 			result = networkReadUDP((SOCKET)mFakeClientData.sock, (uint8_t *)request, sizeof(XDONRequest), &sender);
 			if (result < 0)
 			{
-				return result;
+				utils::debugPrint("Error receiving UDP packet: %i\n", WSAGetLastError());
+				continue;
 			}
 			if (hddLockUnlock::isActive()) {
 				utils::debugPrint("HDD is being (un)locked, ignoring request from FATXplorer");
@@ -218,6 +220,7 @@ bool WINAPI xdonServer::clientThread(LPVOID lParam)
 	// potentially time out
 	ftpServer::close();
 	driveManager::unmountAllDrives();
+	xmvPlayer::pause(true);
 	sceneManager::lock();
 	if (sceneManager::getSceneItem() != sceneItemXDONLockout) {
 		sceneManager::pushScene(sceneItemXDONLockout);
@@ -428,15 +431,12 @@ inline int xdonServer::networkReadUDP(SOCKET sock, uint8_t *outBuf, int outBufSi
 	WSABUF recvBuf;
 	recvBuf.buf = (char*)outBuf;
 	recvBuf.len = outBufSize;
-	do {
-		result = WSARecvFrom(sock, &recvBuf, 1, (LPDWORD)&cycRcvd, (LPDWORD)&FLAGS, (struct sockaddr*) sender, &fromLen, NULL, NULL);
-		if (result < 0)
-		{
-			return -WSAGetLastError();
-		}
-		totalRcvd += (size_t)cycRcvd;
-	} while (totalRcvd < outBufSize);
-	return totalRcvd;
+	result = WSARecvFrom(sock, &recvBuf, 1, (LPDWORD)&cycRcvd, (LPDWORD)&FLAGS, (struct sockaddr*) sender, &fromLen, NULL, NULL);
+	if (result < 0)
+	{
+		return -WSAGetLastError();
+	}
+	return cycRcvd;
 }
 
 inline int xdonServer::networkSendUDP(SOCKET sock, uint8_t *buffer, int bufferLen, struct sockaddr_in *sender)
@@ -452,18 +452,15 @@ inline int xdonServer::networkSendUDP(SOCKET sock, uint8_t *buffer, int bufferLe
 		return -1;
 	}
 	int result;
-	u_long sentLen = 0, cycSent = 0;
+	u_long sentLen = 0;
 	WSABUF sendBuf;
-	do {
-		sendBuf.buf = (char*)buffer + sentLen;
-		sendBuf.len = bufferLen - sentLen;
-		result = WSASendTo(sock, &sendBuf, 1, (LPDWORD)&sentLen, 0, (const sockaddr*)sender, sizeof(struct sockaddr_in), NULL, NULL);
-		if (result == SOCKET_ERROR) {
-			return -WSAGetLastError();
-		}
-		sentLen += cycSent;
-	} while (sentLen < (u_long)bufferLen);
-	return sentLen;
+	sendBuf.buf = (char*)buffer;
+	sendBuf.len = bufferLen;
+	result = WSASendTo(sock, &sendBuf, 1, (LPDWORD)&sentLen, 0, (const sockaddr*)sender, sizeof(struct sockaddr_in), NULL, NULL);
+	if (result == SOCKET_ERROR) {
+		return -WSAGetLastError();
+	}
+	return (int)sentLen;
 }
 
 
