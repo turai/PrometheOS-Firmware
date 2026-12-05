@@ -39,7 +39,9 @@ void network::init() {
 		httpServer::init();
 #endif
 
-		xdonServer::init();
+		if (!xdonServer::init()) {
+			utils::debugPrint("XDON server failed to start\n");
+		}
 
         context::setNetworkInitialized(true);
     }
@@ -104,6 +106,7 @@ void network::restart() {
     context::setNetworkInitialized(false);
     ftpServer::close();
     httpServer::close();
+    xdonServer::close();
     WSACleanup();
     XNetCleanup();
     init();

@@ -277,6 +277,7 @@ wirelessAdapterSetupScene::wirelessAdapterSetupScene()
 {
     wirelessAdapterSetupScene::loadTextures();
     this->adapterState = networkAdapter::naNone;
+    this->restartNetworkOnClose = false;
 
     if (context::getNetworkInitialized())
     {
@@ -287,6 +288,10 @@ wirelessAdapterSetupScene::wirelessAdapterSetupScene()
 wirelessAdapterSetupScene::~wirelessAdapterSetupScene()
 {
     networkAdapter::closeThread();
+    if (this->restartNetworkOnClose)
+    {
+        network::restart();
+    }
 }
 
 static bool sortBySignalDesc(const struct wirelessAdapterSetupScene::foundNetwork &a,
@@ -481,6 +486,9 @@ void wirelessAdapterSetupScene::update()
                 case networkAdapter::naConnectRequested:
                     break;
                 case networkAdapter::naConnected:
+                    this->restartNetworkOnClose = true;
+                    this->uiState.connecting.response = networkAdapter::getConnectionResult();
+                    break;
                 case networkAdapter::naConnectionError:
                     this->uiState.connecting.response = networkAdapter::getConnectionResult();
                     break;

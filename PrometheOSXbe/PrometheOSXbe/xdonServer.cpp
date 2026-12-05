@@ -291,8 +291,26 @@ cleanup:
 
 bool xdonServer::init()
 {
+	if (mServerThreadHandle != NULL)
+	{
+		if (WaitForSingleObject(mServerThreadHandle, 0) == WAIT_TIMEOUT)
+		{
+			return true;
+		}
+		CloseHandle(mServerThreadHandle);
+		mServerThreadHandle = NULL;
+	}
+	if (mBytesReadLock != NULL)
+	{
+		CloseHandle(mBytesReadLock);
+		mBytesReadLock = NULL;
+	}
+	if (mBytesWrittenLock != NULL)
+	{
+		CloseHandle(mBytesWrittenLock);
+		mBytesWrittenLock = NULL;
+	}
 	mStopRequested = false;
-	mServerThreadHandle = NULL;
 	mBytesReadLock = CreateMutex(NULL, false, NULL);
 	mBytesWrittenLock = CreateMutex(NULL, false, NULL);
 
@@ -301,30 +319,71 @@ bool xdonServer::init()
 	saListen.sin_family = AF_INET;
 	saListen.sin_addr.S_un.S_addr = INADDR_ANY;
 	saListen.sin_port = htons(1000);
-	socketUtility::createSocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, mListenSock);
+	int allowReuse = 1;
+	if (!socketUtility::createSocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, mListenSock))
+	{
+		return false;
+	}
+	if (setsockopt((SOCKET)mListenSock, SOL_SOCKET, SO_REUSEADDR, (char *)&allowReuse, sizeof(allowReuse)) == SOCKET_ERROR)
+	{
+		utils::debugPrint("Error enabling XDON TCP socket reuse: %i\n", WSAGetLastError());
+		socketUtility::closeSocket(mListenSock);
+		return false;
+	}
 	if (!socketUtility::bindSocket(mListenSock, &saListen))
 	{
 		socketUtility::closeSocket(mListenSock);
 		return false;
 	}
-	socketUtility::listenSocket(mListenSock, SOMAXCONN);
+	if (!socketUtility::listenSocket(mListenSock, SOMAXCONN))
+	{
+		socketUtility::closeSocket(mListenSock);
+		return false;
+	}
 
 	if (!socketUtility::createSocket(AF_INET, SOCK_DGRAM, IPPROTO_UDP, mIdSock))
 	{
 		utils::debugPrint("Error creating XDON UDP socket: %i\n", WSAGetLastError());
+		socketUtility::closeSocket(mListenSock);
+		return false;
+	}
+	if (setsockopt((SOCKET)mIdSock, SOL_SOCKET, SO_REUSEADDR, (char *)&allowReuse, sizeof(allowReuse)) == SOCKET_ERROR)
+	{
+		utils::debugPrint("Error enabling XDON UDP socket reuse: %i\n", WSAGetLastError());
+		socketUtility::closeSocket(mIdSock);
+		socketUtility::closeSocket(mListenSock);
+		return false;
+	}
+	int allowBroadcast = 1;
+	if (setsockopt((SOCKET)mIdSock, SOL_SOCKET, SO_BROADCAST, (char *)&allowBroadcast, sizeof(allowBroadcast)) == SOCKET_ERROR)
+	{
+		utils::debugPrint("Error enabling XDON UDP broadcast: %i\n", WSAGetLastError());
+		socketUtility::closeSocket(mIdSock);
+		socketUtility::closeSocket(mListenSock);
 		return false;
 	}
 	if (!socketUtility::bindSocket(mIdSock, &saListen))
 	{
 		utils::debugPrint("Error binding XDON UDP socket: %i\n", WSAGetLastError());
+		socketUtility::closeSocket(mIdSock);
+		socketUtility::closeSocket(mListenSock);
 		return false;
 	}
 	mServerThreadHandle = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)serverThread, 0, 0, NULL);
-	if (mServerThreadHandle != NULL)
+	if (mServerThreadHandle == NULL)
 	{
-		SetThreadPriority(mServerThreadHandle, 2);
+		utils::debugPrint("Error creating XDON server thread: %i\n", GetLastError());
+		socketUtility::closeSocket(mIdSock);
+		socketUtility::closeSocket(mListenSock);
+		return false;
 	}
+	SetThreadPriority(mServerThreadHandle, 2);
 	return true;
+}
+
+bool xdonServer::isRunning()
+{
+	return mServerThreadHandle != NULL && WaitForSingleObject(mServerThreadHandle, 0) == WAIT_TIMEOUT;
 }
 
 void xdonServer::close()
@@ -345,8 +404,14 @@ void xdonServer::close()
 		}
 		mServerThreadHandle = NULL;
 	}
-	CloseHandle(mBytesReadLock);
-	CloseHandle(mBytesWrittenLock);
+	if (mBytesReadLock != NULL) {
+		CloseHandle(mBytesReadLock);
+		mBytesReadLock = NULL;
+	}
+	if (mBytesWrittenLock != NULL) {
+		CloseHandle(mBytesWrittenLock);
+		mBytesWrittenLock = NULL;
+	}
 }
 
 inline int xdonServer::networkReadTCP(SOCKET sock, uint8_t* outBuf, u_long outBufSize)
@@ -425,13 +490,13 @@ inline int xdonServer::networkSendTCP(SOCKET sock, uint8_t *buffer, int bufferLe
 
 inline int xdonServer::networkReadUDP(SOCKET sock, uint8_t *outBuf, int outBufSize, struct sockaddr_in *sender)
 {
-	const DWORD FLAGS = 0;
+	DWORD flags = 0;
 	int cycRcvd = 0, totalRcvd = 0;
 	int result, fromLen = sizeof(*sender);
 	WSABUF recvBuf;
 	recvBuf.buf = (char*)outBuf;
 	recvBuf.len = outBufSize;
-	result = WSARecvFrom(sock, &recvBuf, 1, (LPDWORD)&cycRcvd, (LPDWORD)&FLAGS, (struct sockaddr*) sender, &fromLen, NULL, NULL);
+	result = WSARecvFrom(sock, &recvBuf, 1, (LPDWORD)&cycRcvd, &flags, (struct sockaddr*) sender, &fromLen, NULL, NULL);
 	if (result < 0)
 	{
 		return -WSAGetLastError();

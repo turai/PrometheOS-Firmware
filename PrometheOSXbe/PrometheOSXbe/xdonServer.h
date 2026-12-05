@@ -11,6 +11,7 @@ public:
 	static unsigned long long bytesRead();
 	static unsigned long long bytesWritten();
 	static bool init();
+	static bool isRunning();
 	static void close();
 
 	typedef struct

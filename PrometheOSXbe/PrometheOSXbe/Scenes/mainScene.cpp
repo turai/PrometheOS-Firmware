@@ -18,6 +18,7 @@
 #include "..\theme.h"
 #include "..\network.h"
 #include "..\audioPlayer.h"
+#include "..\xdonServer.h"
 
 mainScene::mainScene() {
     mSelectedControl = 0;
@@ -108,6 +109,10 @@ void mainScene::update() {
     }
 
     network::init();
+    // whatever bullshittery is going on here i dont want to trace it rn
+    if (network::isReady() && !xdonServer::isRunning()) {
+        xdonServer::init();
+    }
 }
 
 void mainScene::render() {

@@ -75,6 +75,7 @@ class wirelessAdapterSetupScene : public scene
     void drawSecurityIndicatorIcon(float x, float y, float w, float h, securityIndicator indicator);
 
     networkAdapter::networkAdapterState adapterState;
+    bool restartNetworkOnClose;
     typedef struct foundNetwork
     {
         unsigned char bssid[6];
