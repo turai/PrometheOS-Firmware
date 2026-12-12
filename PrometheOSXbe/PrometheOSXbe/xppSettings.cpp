@@ -44,6 +44,29 @@ void xppSettingsTLVXDKCompatibility::copyFrom(const xppSettingsTLV *other)
     this->enabled = otherXdkCompat->enabled;
 }
 
+xppSettingsTLVQosRate::xppSettingsTLVQosRate() : xppSettingsTLV()
+{
+    this->rate = 0;
+}
+
+xppSettingsTLVQosRate *xppSettingsTLVQosRate::read(const unsigned char *buf, unsigned long *nBytesConsumed)
+{
+    xppSettingsTLVQosRate *thiz = new xppSettingsTLVQosRate();
+    *nBytesConsumed = thiz->xppSettingsTLV::read(buf);
+    return thiz;
+}
+
+unsigned char *xppSettingsTLVQosRate::data()
+{
+    return &this->rate;
+}
+
+void xppSettingsTLVQosRate::copyFrom(const xppSettingsTLV *other)
+{
+    ASSERT(other->type() == this->type());
+    this->rate = ((const xppSettingsTLVQosRate *)other)->rate;
+}
+
 xppSettingsRequest::xppSettingsRequest(XNADDR *xna, const unsigned char *dstMac, xppSettingType *types,
                                        unsigned char numTypes)
     : xppCommand(xna, dstMac)
@@ -55,6 +78,9 @@ xppSettingsRequest::xppSettingsRequest(XNADDR *xna, const unsigned char *dstMac,
         {
         case stXDKCompatibility:
             this->tlvs[idx] = (xppSettingsTLV *)new xppSettingsTLVXDKCompatibility();
+            break;
+        case stQosRate:
+            this->tlvs[idx] = (xppSettingsTLV *)new xppSettingsTLVQosRate();
             break;
         default:
             continue;
@@ -109,8 +135,12 @@ xppSettingsResponse::xppSettingsResponse(const unsigned char *buf)
         case stXDKCompatibility:
             tlvs[idx] = (xppSettingsTLV *)xppSettingsTLVXDKCompatibility::read(tlvBuf, &consumedBytes);
             break;
+        case stQosRate:
+            tlvs[idx] = (xppSettingsTLV *)xppSettingsTLVQosRate::read(tlvBuf, &consumedBytes);
+            break;
         default:
-            tlvBuf++;
+            // unknown setting: skip tag, length and value
+            tlvBuf += 2 + tlvBuf[1];
             continue;
         }
         tlvBuf += consumedBytes;
@@ -206,8 +236,12 @@ xppSettingsUpdateResponse::xppSettingsUpdateResponse(const unsigned char *buf)
         case stXDKCompatibility:
             tlvs[idx] = (xppSettingsTLV *)xppSettingsTLVXDKCompatibility::read(tlvBuf, &consumedBytes);
             break;
+        case stQosRate:
+            tlvs[idx] = (xppSettingsTLV *)xppSettingsTLVQosRate::read(tlvBuf, &consumedBytes);
+            break;
         default:
-            tlvBuf++;
+            // unknown setting: skip tag, length and value
+            tlvBuf += 2 + tlvBuf[1];
             continue;
         }
         tlvBuf += consumedBytes;

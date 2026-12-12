@@ -198,6 +198,53 @@ unsigned char wirelessAdapterSetupScene::onGetXDKCompatibility(listItemBool *sen
     return xdkCompatibilityTlv->isEnabled() ? 1 : 0;
 }
 
+#define QOS_RATE_STEP 5
+#define QOS_RATE_MAX 100
+
+listItemEnum *wirelessAdapterSetupScene::createQosRateEnum(wirelessAdapterSetupScene *ctx)
+{
+    listItemEnum *qosRate = new listItemEnum(0, "QoS Limit:", ctx, &wirelessAdapterSetupScene::onGetQosRate,
+                                             &wirelessAdapterSetupScene::onSetQosRate);
+    qosRate->addOption("Off");
+    for (int rate = QOS_RATE_STEP; rate <= QOS_RATE_MAX; rate += QOS_RATE_STEP)
+    {
+        char label[16] = {0};
+        sprintf(label, "%d Mbit/s", rate);
+        qosRate->addOption(label);
+    }
+    return qosRate;
+}
+
+unsigned int wirelessAdapterSetupScene::onGetQosRate(listItemEnum *sender, void *context)
+{
+    const xppSettingsResponse *settings = networkAdapter::getSettings();
+    if (settings == NULL)
+    {
+        return 0;
+    }
+    const xppSettingsTLVQosRate *qosRateTlv = (xppSettingsTLVQosRate *)settings->getTLVByType(stQosRate);
+    if (qosRateTlv == NULL)
+    {
+        return 0;
+    }
+    // round to the nearest step, the adapter accepts any value 0..100
+    unsigned int rate = min(QOS_RATE_MAX, qosRateTlv->getRate());
+    return (rate + QOS_RATE_STEP / 2) / QOS_RATE_STEP;
+}
+
+void wirelessAdapterSetupScene::onSetQosRate(listItemEnum *sender, void *context, unsigned int value)
+{
+    XNADDR xna;
+    XNetGetTitleXnAddr(&xna);
+    networkAdapter::lockStateMachine();
+    const unsigned char *dstMac = networkAdapter::getRouterMacAddr();
+    xppSettingsTLVQosRate *qosRateTlv = new xppSettingsTLVQosRate();
+    qosRateTlv->setRate((unsigned char)(value * QOS_RATE_STEP));
+    xppSettingsUpdateRequest *settingsUpdateRequest = new xppSettingsUpdateRequest(&xna, dstMac, qosRateTlv, 1);
+    networkAdapter::requestState(networkAdapter::naXSettingsUpdateRequest, settingsUpdateRequest);
+    networkAdapter::unlockStateMachine();
+}
+
 void wirelessAdapterSetupScene::onSetXDKCompatibility(listItemBool *sender, void *context, unsigned char value)
 {
     wirelessAdapterSetupScene *thiz = (wirelessAdapterSetupScene *)context;
@@ -315,6 +362,7 @@ void wirelessAdapterSetupScene::update()
             newState = networkAdapter::getAdapterState();
             if (this->adapterState != newState)
             {
+                const networkAdapter::networkAdapterState oldState = this->adapterState;
                 this->adapterState = newState;
                 switch (newState)
                 {
@@ -511,9 +559,23 @@ void wirelessAdapterSetupScene::update()
                 case networkAdapter::naXSettings:
                 case networkAdapter::naXSettingsUpdateRequest:
                 case networkAdapter::naXSettingsUpdateRequested: {
-                    this->uiState.settings.fieldIndex = 0;
-                    this->uiState.settings.xdkCompatibility =
-                        wirelessAdapterSetupScene::createXDKCompatibilityEnum(this);
+                    // only set up when entering the settings page; moving between the settings
+                    // states (update sent, reply received) keeps the rows and the focus
+                    switch (oldState)
+                    {
+                    case networkAdapter::naXSettingsRequest:
+                    case networkAdapter::naXSettingsRequested:
+                    case networkAdapter::naXSettings:
+                    case networkAdapter::naXSettingsUpdateRequest:
+                    case networkAdapter::naXSettingsUpdateRequested:
+                        break;
+                    default:
+                        this->uiState.settings.fieldIndex = 0;
+                        this->uiState.settings.xdkCompatibility =
+                            wirelessAdapterSetupScene::createXDKCompatibilityEnum(this);
+                        this->uiState.settings.qosRate = wirelessAdapterSetupScene::createQosRateEnum(this);
+                        break;
+                    }
                     break;
                 }
                 }
@@ -960,13 +1022,17 @@ void wirelessAdapterSetupScene::update()
             networkAdapter::unlockStateMachine();
             delete this->uiState.settings.xdkCompatibility;
             this->uiState.settings.xdkCompatibility = NULL;
+            delete this->uiState.settings.qosRate;
+            this->uiState.settings.qosRate = NULL;
             // otherwise uistate.settings will be read and crash
             // not in the mood to fix this elegantly rn
             this->adapterState = networkAdapter::naHandshaking;
+            break; // the rows are gone, don't handle the rest of the input
         }
         if (inputManager::buttonPressed(JoystickButtonDpadDown))
         {
-            this->uiState.settings.fieldIndex = min(0, this->uiState.settings.fieldIndex + 1);
+            this->uiState.settings.fieldIndex =
+                min(1, this->uiState.settings.fieldIndex + 1);
         }
         if (inputManager::buttonPressed(JoystickButtonDpadUp))
         {
@@ -979,6 +1045,20 @@ void wirelessAdapterSetupScene::update()
             {
                 listItemBool *xdkCompatibility = this->uiState.settings.xdkCompatibility;
                 xdkCompatibility->toggleValue();
+            }
+        }
+        else if (this->uiState.settings.fieldIndex == 1) // qos
+        {
+            listItemEnum *qosRate = this->uiState.settings.qosRate;
+            unsigned int current = qosRate->getValue();
+            unsigned int max = qosRate->getCount();
+            if (inputManager::buttonPressed(JoystickButtonLeftTrigger))
+            {
+                qosRate->setValue(current == 0 ? max - 1 : current - 1);
+            }
+            else if (inputManager::buttonPressed(JoystickButtonRightTrigger))
+            {
+                qosRate->setValue((current + 1) % max);
             }
         }
         break;
@@ -1718,4 +1798,7 @@ void wirelessAdapterSetupScene::renderSettings()
     component::splitButton(this->uiState.settings.fieldIndex == 0, false,
                            this->uiState.settings.xdkCompatibility->getName(), 150,
                            this->uiState.settings.xdkCompatibility->getValueString(), xPos, yPos, 320, 30, true);
+    yPos += 40;
+    component::splitButton(this->uiState.settings.fieldIndex == 1, false, this->uiState.settings.qosRate->getName(),
+                           150, this->uiState.settings.qosRate->getValueString(), xPos, yPos, 320, 30, true);
 }

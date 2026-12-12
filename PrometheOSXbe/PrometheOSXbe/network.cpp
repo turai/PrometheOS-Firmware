@@ -16,8 +16,8 @@ void network::init() {
         xnsp.cfgSizeOfStruct = sizeof(XNetStartupParams);
         xnsp.cfgFlags = XNET_STARTUP_BYPASS_SECURITY;
 
-        xnsp.cfgPrivatePoolSizeInPages = 64;
-        xnsp.cfgEnetReceiveQueueLength = 16;
+        xnsp.cfgPrivatePoolSizeInPages = 160;
+        xnsp.cfgEnetReceiveQueueLength = 64;
         xnsp.cfgIpFragMaxSimultaneous = 16;
         xnsp.cfgIpFragMaxPacketDiv256 = 32;
         xnsp.cfgSockMaxSockets = 64;

@@ -46,7 +46,7 @@ uint32_t crc32::calculate(uint32_t fileHandle) {
     uint8_t* buffer = (uint8_t*)malloc(65535);
     uint32_t bytesRead = 0;
     while (true) {
-        if (fileSystem::fileRead(fileHandle, (char*)buffer, 65535, bytesRead)) {
+        if (!fileSystem::fileRead(fileHandle, (char*)buffer, 65535, bytesRead)) {
             free(buffer);
             return 0;
         }
@@ -63,4 +63,8 @@ void crc32::calculate(const uint8_t* buffer, uint32_t size, uint32_t& crc) {
     while (size--) {
         crc = (crc >> 8) ^ crctable[(crc & 0xff) ^ *buffer++];
     }
+}
+
+void crc32::update(const uint8_t* buffer, uint32_t size, uint32_t& crc) {
+    calculate(buffer, size, crc);
 }

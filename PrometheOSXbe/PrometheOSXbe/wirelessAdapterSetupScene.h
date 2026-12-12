@@ -38,6 +38,10 @@ class wirelessAdapterSetupScene : public scene
     static unsigned char onGetXDKCompatibility(listItemBool *sender, void *context);
     static void onSetXDKCompatibility(listItemBool *sender, void *context, unsigned char value);
 
+    static listItemEnum *createQosRateEnum(wirelessAdapterSetupScene *ctx);
+    static unsigned int onGetQosRate(listItemEnum *sender, void *context);
+    static void onSetQosRate(listItemEnum *sender, void *context, unsigned int value);
+
     void renderNetworkDisconnected();
     void renderHandshake();
     void renderMenu();
@@ -141,6 +145,7 @@ class wirelessAdapterSetupScene : public scene
         {
             char fieldIndex;
             listItemBool *xdkCompatibility;
+            listItemEnum *qosRate;
         } settings;
         struct
         {

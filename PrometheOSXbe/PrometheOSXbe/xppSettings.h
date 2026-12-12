@@ -3,6 +3,7 @@
 enum xppSettingType
 {
     stXDKCompatibility = 0x01,
+    stQosRate = 0x02,
 };
 
 class xppSettingsTLV
@@ -46,6 +47,37 @@ class xppSettingsTLVXDKCompatibility : public xppSettingsTLV
 
   private:
     bool enabled;
+};
+
+// Downlink shaping cap towards the console in Mbit/s, 0 = QoS off
+class xppSettingsTLVQosRate : public xppSettingsTLV
+{
+  public:
+    static xppSettingsTLVQosRate *read(const unsigned char *buf, unsigned long *nBytesConsumed);
+    xppSettingsTLVQosRate();
+    const xppSettingType type() const
+    {
+        return stQosRate;
+    }
+    unsigned long len()
+    {
+        return 1;
+    }
+    void copyFrom(const xppSettingsTLV *other);
+    void setRate(unsigned char rate)
+    {
+        this->rate = rate;
+    }
+    const unsigned char getRate() const
+    {
+        return this->rate;
+    }
+
+  protected:
+    unsigned char *data();
+
+  private:
+    unsigned char rate;
 };
 
 class xppSettingsRequest : public xppCommand

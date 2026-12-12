@@ -1103,11 +1103,11 @@ void networkAdapter::processXRebootRequested(networkAdapterStateMachine *stateMa
     }
 }
 
-#define NUM_QUERIED_SETTINGS 1
+#define NUM_QUERIED_SETTINGS 2
 
 void networkAdapter::processXSettingsRequest(networkAdapterStateMachine *stateMachine, xppSocket *socket)
 {
-    xppSettingType settings[NUM_QUERIED_SETTINGS] = {stXDKCompatibility};
+    xppSettingType settings[NUM_QUERIED_SETTINGS] = {stXDKCompatibility, stQosRate};
 
     xppCommand *settingsRequest = new xppSettingsRequest(
         socket->getXNAddr(), stateMachine->authenticatedAdapter->getSender(), settings, NUM_QUERIED_SETTINGS);
