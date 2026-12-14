@@ -2234,6 +2234,10 @@ SOCKET openListenSocket() {
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = INADDR_ANY;
     addr.sin_port = htons(21);
+    // The server is stopped and restarted around every XDON session; without
+    // this the new bind can fail while the old port 21 is still lingering.
+    BOOL reuse = TRUE;
+    setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (char*)&reuse, sizeof(reuse));
     if (bind(s, (sockaddr*)&addr, sizeof(addr)) != 0 || listen(s, SOMAXCONN) != 0) {
         closesocket(s);
         return INVALID_SOCKET;
@@ -2281,16 +2285,23 @@ bool ftpServer::init() {
         mSdLockReady = true;
     }
 
+    // Already running: a second listener would orphan the first one's socket.
+    if (mListenThreadHandle != NULL) {
+        if (WaitForSingleObject(mListenThreadHandle, 0) == WAIT_TIMEOUT) {
+            return true;
+        }
+        CloseHandle(mListenThreadHandle);
+        mListenThreadHandle = NULL;
+    }
+
     mStopRequested = false;
-    mListenThreadHandle = NULL;
     mMaxConnections = 20;
 
     XSetFileCacheSize(4 * 1024 * 1024);
 
+    // If port 21 cannot be opened now, the listener thread keeps retrying
+    // instead of FTP staying off until the next reboot.
     sListen = openListenSocket();
-    if (sListen == INVALID_SOCKET) {
-        return false;
-    }
 
     mListenThreadHandle = CreateThread(NULL, 0, listenThread, NULL, 0, NULL);
     if (mListenThreadHandle != NULL) {

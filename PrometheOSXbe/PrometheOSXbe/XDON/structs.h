@@ -27,6 +27,9 @@ struct DeviceInfo
 	char path[29];
 	HANDLE handle;
 	HANDLE mutex;
+	// Opened without FILE_SYNCHRONOUS_IO_NONALERT, used only for overlapped
+	// reads and writes. Every other access keeps using the synchronous handle above.
+	HANDLE asyncHandle;
 };
 
 typedef enum XDONCommand
@@ -153,7 +156,6 @@ typedef struct
 typedef struct
 {
 	IDEREGS registers;
-	bool hasOutgoingData;
 	uint32_t length;
 	uint8_t data[0];
 } XDONATACommandRequest;
