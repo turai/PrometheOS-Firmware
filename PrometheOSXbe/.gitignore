@@ -29,3 +29,7 @@
 [Rr]elease-Dummy/
 [Rr]eleases/
 
+
+# The extracted secrets each builder makes (README), and the RXDK build
+xppSecrets.h
+out/

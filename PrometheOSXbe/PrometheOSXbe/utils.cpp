@@ -187,9 +187,12 @@ void utils::ioOutputInt(uint16_t port, uint32_t value) {
 }
 
 USHORT WINAPI utils::FindFirstSetRightMember(ULONG Set) {
+    ULONG bit;
     __asm {
         bsf     eax, Set
+        mov     bit, eax
     }
+    return (USHORT)bit;
 }
 
 void utils::setLedStates(uint32_t ledStates) {

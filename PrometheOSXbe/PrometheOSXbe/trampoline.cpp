@@ -3,8 +3,8 @@
 #include "utils.h"
 #include "xnet.h"
 
-const NOP = 0x90;
-const JMP = 0xe9;
+const int NOP = 0x90;
+const int JMP = 0xe9;
 
 // only expected to be used with at most 8 bytes atm
 Trampoline::Trampoline(void* targetMethod, unsigned char takenBytes, void* hookMethod) {

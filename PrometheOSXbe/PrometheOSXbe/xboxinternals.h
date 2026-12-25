@@ -2,8 +2,11 @@
 
 #include <xtl.h>
 
+// RXDK: the open SDK (clang), see rxdkCompat.h. It declares the kernel itself, so what it has is skipped here.
+
 #define WSAWOULDBLOCK 10035
 
+#ifndef RXDK
 typedef signed char int8_t;
 typedef short int16_t;
 typedef long int32_t;
@@ -12,7 +15,7 @@ typedef unsigned char uint8_t;
 typedef unsigned short uint16_t;
 typedef unsigned long uint32_t;
 typedef unsigned long long uint64_t;
-
+#endif
 #define XC_VIDEO_FLAGS 0x8
 #define XC_AUDIO_FLAGS 0x9
 #define XC_DVD_REGION 0x12
@@ -130,8 +133,9 @@ typedef unsigned long long uint64_t;
 #define EEPROM_AUDIO_FLAGS_ENABLE_DTS 0x00020000
 #define EEPROM_AUDIO_FLAGS_MASK 0x00030003
 
+#ifndef RXDK
 typedef LONG NTSTATUS;
-
+#endif
 #define STATUS_SUCCESS ((NTSTATUS)0x00000000L)
 #define STATUS_DEVICE_NOT_CONNECTED ((NTSTATUS)0xC000009DL)
 #define STATUS_IO_TIMEOUT ((NTSTATUS)0xC00000B5L)
@@ -140,6 +144,7 @@ typedef LONG NTSTATUS;
 #define STATUS_INVALID_DEVICE_REQUEST ((NTSTATUS)0xC0000010L)
 #define STATUS_UNSUCCESSFUL ((NTSTATUS)0x80000000L)
 
+#ifndef RXDK
 typedef struct LAUNCH_DATA_HEADER {
     DWORD dwLaunchDataType;
     DWORD dwTitleId;
@@ -152,10 +157,11 @@ typedef struct LAUNCH_DATA_PAGE {
     UCHAR Pad[492];
     UCHAR LaunchData[3072];
 } LAUNCH_DATA_PAGE;
-
+#endif
 #define PAGE_SIZE 0x1000
 #define ROUND_TO_PAGES(Size) (((ULONG_PTR)(Size) + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1))
 
+#ifndef RXDK
 typedef struct DRIVER_OBJECT {
     const int16_t Type;
     const int16_t Size;
@@ -175,7 +181,7 @@ typedef struct STRING {
     uint16_t MaximumLength;
     char* Buffer;
 } STRING;
-
+#endif
 typedef struct {
     BYTE abSeed[20]; // Last random seed
     IN_ADDR ina; // Static IP address (0 for DHCP)
@@ -289,6 +295,7 @@ typedef struct {
 #define SMC_COMMAND_OVERRIDE_RESET_ON_TRAY_OPEN 0x19
 #define SMC_RESET_ON_TRAY_OPEN_NONSECURE_MODE 0x01
 
+#ifndef RXDK
 typedef struct OBJECT_ATTRIBUTES {
     HANDLE RootDirectory;
     STRING* ObjectName;
@@ -333,9 +340,10 @@ typedef struct _FILE_FS_SIZE_INFORMATION {
     ULONG SectorsPerAllocationUnit;
     ULONG BytesPerSector;
 } FILE_FS_SIZE_INFORMATION, *PFILE_FS_SIZE_INFORMATION;
-
+#endif
+#ifndef RXDK
 typedef VOID(WINAPI* PIO_APC_ROUTINE)(PVOID ApcContext, IO_STATUS_BLOCK* IoStatusBlock, ULONG Reserved);
-
+#endif
 #define InitializeObjectAttributes(p, n, a, r)                                                                         \
     {                                                                                                                  \
         (p)->RootDirectory = r;                                                                                        \
@@ -343,6 +351,7 @@ typedef VOID(WINAPI* PIO_APC_ROUTINE)(PVOID ApcContext, IO_STATUS_BLOCK* IoStatu
         (p)->ObjectName = n;                                                                                           \
     }
 
+#ifndef RXDK
 extern "C" {
 extern STRING* XeImageFileName;
 extern STRING* HalDiskModelNumber;
@@ -410,6 +419,35 @@ UCHAR NTSYSAPI XboxHDKey[0x10];
 VOID WINAPI XcHMAC(PBYTE pbKey, DWORD dwKeyLength, PBYTE pbInput, DWORD dwInputLength, PBYTE pbInput2,
     DWORD dwInputLength2, PBYTE pbDigest);
 }
+#else
+// The kernel exports these as objects; the XDK declarations above see the import slot, a pointer to them.
+#define HalDiskModelNumber (&HalDiskModelNumber)
+#define HalDiskSerialNumber (&HalDiskSerialNumber)
+
+extern "C" {
+ULONG WINAPI AvQueryAvCapabilities(VOID);
+NTSTATUS WINAPI XNetLoadConfigParams(XNetConfigParams* params);
+NTSTATUS WINAPI XNetSaveConfigParams(const XNetConfigParams* params);
+NTSTATUS WINAPI XNetConfig(const XNetConfigParams* params, DWORD data);
+NTSTATUS WINAPI XNetGetConfigStatus(XNetConfigStatus* status);
+}
+
+// uint32_t is unsigned int here and unsigned long in the XDK build, so the output pointers differ.
+inline NTSTATUS HalReadSMBusValue(UCHAR address, UCHAR command, BOOLEAN word, uint32_t* value)
+{
+    return HalReadSMBusValue(address, command, word, (PULONG)value);
+}
+inline NTSTATUS HalReadSMCTrayState(uint32_t* state, uint32_t* count)
+{
+    return HalReadSMCTrayState((PULONG)state, (PULONG)count);
+}
+inline VOID KeQuerySystemTime(LPFILETIME CurrentTime) { KeQuerySystemTime((PLARGE_INTEGER)CurrentTime); }
+inline NTSTATUS NtSetSystemTime(LPFILETIME SystemTime, LPFILETIME PreviousTime)
+{
+    return NtSetSystemTime((PLARGE_INTEGER)SystemTime, (PLARGE_INTEGER)PreviousTime);
+}
+inline VOID HalReturnToFirmware(unsigned int value) { HalReturnToFirmware((FIRMWARE_REENTRY)value); }
+#endif
 
 #define HalReadSMBusByte(SlaveAddress, CommandCode, DataValue)                                                         \
     HalReadSMBusValue(SlaveAddress, CommandCode, FALSE, DataValue)

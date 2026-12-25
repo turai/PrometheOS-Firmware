@@ -1,5 +1,5 @@
 #include "fileSystem.h"
-#include "xboxInternals.h"
+#include "xboxinternals.h"
 #include "stringUtility.h"
 #include "driveManager.h"
 #include "pointerMap.h"
@@ -7,7 +7,12 @@
 
 #include <cstring>
 #include <ctime>
+#ifndef RXDK
 #include <io.h>
+#else
+#include <unistd.h>
+#define _chsize ftruncate
+#endif
 
 namespace {
         

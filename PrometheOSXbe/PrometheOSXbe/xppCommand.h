@@ -3,11 +3,13 @@
 #include "xnet.h"
 #include <xtl.h>
 
+#ifndef RXDK
 inline unsigned long strnlen(const char *str, unsigned long maxlen)
 {
     const char *nulPos = (const char *)memchr(str, 0, maxlen);
     return nulPos ? (unsigned long)(nulPos - str) : maxlen;
 }
+#endif
 
 inline unsigned long strnlen(const unsigned char *str, unsigned long maxlen)
 {
@@ -63,7 +65,7 @@ enum xppCommandOpcode
 class xppCommand
 {
   public:
-    static const XPP_HEADER_LEN = 12;
+    static const int XPP_HEADER_LEN = 12;
     static xppCommand *readPacket(xppCommand *request, CEnetHdr *enetHdr, unsigned char *payload);
     template <class T> T *as()
     {
@@ -99,7 +101,7 @@ class xppCommand
     void writePacket(CEnetHdr *enetHdr, unsigned char *payload);
 
   protected:
-    static const AlignTo4(unsigned long num)
+    static int AlignTo4(unsigned long num)
     {
         return (num + 3) & ~3;
     }

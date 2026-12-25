@@ -207,8 +207,8 @@ uint64_t WINAPI audioPlayer::process(void* param) {
                     memset(&mediaPacket, 0, sizeof(mediaPacket));
                     mediaPacket.pvBuffer = decodeBufferOffset;
                     mediaPacket.dwMaxSize = bytesRead;
-                    mediaPacket.pdwCompletedSize = &completedSize[i];
-                    mediaPacket.pdwStatus = &packetStatus[i];
+                    mediaPacket.pdwCompletedSize = (LPDWORD)&completedSize[i];
+                    mediaPacket.pdwStatus = (LPDWORD)&packetStatus[i];
                     directSoundStream->Process(&mediaPacket, NULL);
                 } else if (repeat == true) {
                     stb_vorbis_seek(vorbis, 0);

@@ -193,6 +193,12 @@ uint32_t modchipModxo::getSlotCount() {
     } else if (size >= 4) {
         totalSlots = 8;
     }
+    // A Pico W Modxo with Bluetooth pads (cerbios-whiplash btpad: 0xDEB0 reads its API
+    // version, 1) keeps its radio firmware and pairings in the last 256K of flash, and
+    // refuses writes there: that slot is not a bank.
+    if (inputByte(0xDEB0) == 0x01) {
+        totalSlots--;
+    }
     return totalSlots;
 }
 

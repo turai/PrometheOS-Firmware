@@ -1,8 +1,8 @@
 #pragma once
 
-#include "ListItems\listItem.h"
-#include "ListItems\listItemBool.h"
-#include "ListItems\listItemEnum.h"
+#include "ListItems/listItem.h"
+#include "ListItems/listItemBool.h"
+#include "ListItems/listItemEnum.h"
 #include "Scenes/scene.h"
 #include "xppThread.h"
 
@@ -80,7 +80,9 @@ class wirelessAdapterSetupScene : public scene
 
     networkAdapter::networkAdapterState adapterState;
     bool restartNetworkOnClose;
-    typedef struct foundNetwork
+
+  public:
+    struct foundNetwork
     {
         unsigned char bssid[6];
         unsigned char ssid[33];
@@ -89,6 +91,8 @@ class wirelessAdapterSetupScene : public scene
         bool isInfrastructure;
         unsigned char channel;
     };
+
+  private:
     union {
         struct
         {

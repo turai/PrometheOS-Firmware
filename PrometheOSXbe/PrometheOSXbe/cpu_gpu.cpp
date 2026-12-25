@@ -6,9 +6,11 @@
 
 namespace {
 
+#ifndef RXDK
 extern "C" ULONG __stdcall HalReadWritePCISpace(
     ULONG Bus, ULONG Slot, ULONG Offset,
     PVOID Buffer, ULONG Length, BOOLEAN Write);
+#endif
 
 static __forceinline ULONG PciSlot(ULONG device, ULONG function)
 {

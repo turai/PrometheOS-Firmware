@@ -1,9 +1,9 @@
 #include "xdonLockoutScene.h"
-#include "..\component.h"
-#include "..\drawing.h"
-#include "..\theme.h"
-#include "..\utils.h"
-#include "..\xdonServer.h"
+#include "../component.h"
+#include "../drawing.h"
+#include "../theme.h"
+#include "../utils.h"
+#include "../xdonServer.h"
 
 xdonLockoutScene::xdonLockoutScene()
 {

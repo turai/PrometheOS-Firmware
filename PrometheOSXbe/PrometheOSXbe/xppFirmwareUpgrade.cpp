@@ -7,18 +7,24 @@ typedef struct XBOX_SHA_CTX
     unsigned char *opaque[116];
 } XBOX_SHA_CTX, *pXBOX_SHA_CTX;
 
+#ifdef RXDK
+static inline void XcSHAInit(pXBOX_SHA_CTX ctx) { XcSHAInit((PUCHAR)ctx); }
+static inline void XcSHAUpdate(pXBOX_SHA_CTX ctx, unsigned char *data, unsigned long len) { XcSHAUpdate((PUCHAR)ctx, data, len); }
+static inline void XcSHAFinal(pXBOX_SHA_CTX ctx, unsigned char *digestOut) { XcSHAFinal((PUCHAR)ctx, digestOut); }
+#else
 extern "C"
 {
     __declspec(dllimport) void __stdcall XcSHAInit(pXBOX_SHA_CTX);
     __declspec(dllimport) void __stdcall XcSHAUpdate(pXBOX_SHA_CTX, unsigned char *data, unsigned long len);
     __declspec(dllimport) void __stdcall XcSHAFinal(pXBOX_SHA_CTX, unsigned char *digestOut);
 }
+#endif
 
-const BUFFER_HEAP_ATTRS =
+const int BUFFER_HEAP_ATTRS =
     MAKE_XALLOC_ATTRIBUTES(0, FALSE, FALSE, FALSE, eXALLOCAllocatorId_GameMin, XALLOC_ALIGNMENT_16,
                            XALLOC_MEMPROTECT_READWRITE, FALSE, XALLOC_MEMTYPE_HEAP);
 
-const READ_BUF_LEN = 64 * 1024;
+const int READ_BUF_LEN = 64 * 1024;
 
 xppFirmwareUpgradeStartRequest::xppFirmwareUpgradeStartRequest(XNADDR *xna, const unsigned char *dstMac,
                                                                const char *firmwareBinPath)
@@ -60,11 +66,11 @@ xppFirmwareUpgradeStartRequest::~xppFirmwareUpgradeStartRequest()
     this->file = NULL;
 }
 
-const CANCEL_ONGOING_OFFSET = 0;
-const FILE_SIZE_OFFSET = 1;
-const SHA_HASH_OFFSET = 5;
-const FW_UPGRADE_REQ_PAD_OFFSET = SHA_HASH_OFFSET + 20;
-const FW_UPGRADE_REQ_PAD = FW_UPGRADE_REQ_PAD_OFFSET % 4;
+const int CANCEL_ONGOING_OFFSET = 0;
+const int FILE_SIZE_OFFSET = 1;
+const int SHA_HASH_OFFSET = 5;
+const int FW_UPGRADE_REQ_PAD_OFFSET = SHA_HASH_OFFSET + 20;
+const int FW_UPGRADE_REQ_PAD = FW_UPGRADE_REQ_PAD_OFFSET % 4;
 
 unsigned long xppFirmwareUpgradeStartRequest::len()
 {
@@ -85,10 +91,10 @@ xppFirmwareUpgradeStartResponse::xppFirmwareUpgradeStartResponse(const unsigned 
     this->resultCode = (xppFirmwareUpgradeResult)buf[0];
 }
 
-const PAYLOAD_BUF_LEN = 982; // this protocol was not designed to transfer files
-const FILE_OFFSET_OFFSET = 0;
-const PAYLOAD_SIZE_OFFSET = 4;
-const PAYLOAD_OFFSET = 6;
+const int PAYLOAD_BUF_LEN = 982; // this protocol was not designed to transfer files
+const int FILE_OFFSET_OFFSET = 0;
+const int PAYLOAD_SIZE_OFFSET = 4;
+const int PAYLOAD_OFFSET = 6;
 
 xppFirmwareUpgradeChunkRequest::xppFirmwareUpgradeChunkRequest(XNADDR *xna, const unsigned char *dstMac, HANDLE f)
     : xppCommand(xna, dstMac)

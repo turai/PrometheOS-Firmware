@@ -15,11 +15,18 @@
 - HDD locking and formatting exposed on the webui
 - Built in XDON server
 - Wireless adapter configuration
+- Builds on Linux and on GitHub with two commands, as xbe, bin and uf2, without Windows, the XDK or an existing PrometheOS image ([BUILDING.md](BUILDING.md))
+    - The XBE is built with [RXDK](https://github.com/Team-Resurgent/RXDK-SDK), the flash image's kernel is [oxos](https://github.com/kooscode/oxos)
+    - Pick what to build: any of the modchips below, your own Modxo firmware, your own boot splash
+    - New packer in Rust, which also minifies the web pages
 
      **I don't consider this particularly stable yet, however most features work.**
   
     Still a bit clunky, either submit PRs or wait until I get annoyed enough.
-    Create xppSecrets.h then define the 3 secrets using C octal format, otherwise it won't build. Ask your clanker to convert them from your earlier extraction or do it yourself.
+
+    **XPP wireless adapters only work if you build PrometheOS yourself.** The secrets they need can't be included here, so ready-made builds have zeros in their place and refuse the adapter. Everything else works without them.
+
+    To get a build with adapter support, create `PrometheOSXbe/PrometheOSXbe/xppSecrets.h` and define the 3 secrets in it using C octal format. Ask your LLM to convert them from your earlier extraction or do it yourself. They have to be exactly 16 (key), 117 (salt) and 84 (copyright) bytes long.
 
     ```cpp
     #pragma once

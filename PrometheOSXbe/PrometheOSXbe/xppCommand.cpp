@@ -20,17 +20,17 @@ xppCommand::xppCommand(XNADDR *xna, const unsigned char *dstMac)
     XNetRandom((unsigned char *)&this->xid, sizeof(unsigned short));
 }
 
-const XPP_ETHERTYPE = htons(0x886f);
-const XPP_MAGIC = *(unsigned long *)"XBOX";
+const int XPP_ETHERTYPE = htons(0x886f);
+const int XPP_MAGIC = *(unsigned long *)"XBOX";
 
-const XPP_MAGIC_OFFSET = 0;
-const XPP_VERSION_OFFSET = 4;
-const XPP_SUBVERSION_OFFSET = 5;
-const XPP_BODY_SIZE_OFFSET = 6;
-const XPP_COMMAND_OFFSET = 7;
-const XPP_XID_OFFSET = 8;
-const XPP_CHECKSUM_OFFSET = 10;
-const XPP_PAYLOAD_OFFSET = xppCommand::XPP_HEADER_LEN;
+const int XPP_MAGIC_OFFSET = 0;
+const int XPP_VERSION_OFFSET = 4;
+const int XPP_SUBVERSION_OFFSET = 5;
+const int XPP_BODY_SIZE_OFFSET = 6;
+const int XPP_COMMAND_OFFSET = 7;
+const int XPP_XID_OFFSET = 8;
+const int XPP_CHECKSUM_OFFSET = 10;
+const int XPP_PAYLOAD_OFFSET = xppCommand::XPP_HEADER_LEN;
 
 void xppCommand::writePacket(CEnetHdr *ethHeader, unsigned char *fPayload)
 {

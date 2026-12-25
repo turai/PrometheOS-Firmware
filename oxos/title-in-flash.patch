@@ -1,0 +1,592 @@
+diff --git a/kernel/src/boot_splash/splash.cpp b/kernel/src/boot_splash/splash.cpp
+index 8b47a20..f41cf06 100644
+--- a/kernel/src/boot_splash/splash.cpp
++++ b/kernel/src/boot_splash/splash.cpp
+@@ -53,6 +53,8 @@ ULONG HandedScreenPhysical, HandedScreenBytes;
+ constexpr ULONG LABEL_SCALE = 2, LABEL_MARGIN = 40, LABEL_COLOR = 0x707070;
+ constexpr ULONG HINT_Y = SPLASH_H - LABEL_MARGIN - 7 * LABEL_SCALE;
+ static void DrawSplashLabel(ULONG *img) {
++    if (titles::HasFlashTitle()) // it starts whatever is held
++        return;
+     // X and B drawn as buttons (DrawText: two spaces on each side); the two spaces at the end balance the two at the start.
+     graphics::DrawCentredText(img, HINT_Y, "  X  = File Manager      B  = Safe Mode  ", LABEL_SCALE, LABEL_COLOR);
+ }
+diff --git a/kernel/src/hardware/ide/hard_disk.cpp b/kernel/src/hardware/ide/hard_disk.cpp
+index d46937b..1d20d3a 100644
+--- a/kernel/src/hardware/ide/hard_disk.cpp
++++ b/kernel/src/hardware/ide/hard_disk.cpp
+@@ -510,6 +510,13 @@ static void CopyIdentifyString(const USHORT *words, ULONG count, char *out, STRI
+     SetIdentifyStringLength(s);
+ }
+ 
++// A disk that cannot be used is a fatal error, except with a title in the modchip's flash, which runs without one (titles/title_flash.cpp).
++static void DiskFailed(ULONG Code) {
++    if (!titles::HasFlashTitle())
++        user_interface::ShowFatalError(Code);
++    XK_SERIAL("disk: error %lu, status %#x: continuing without it\n", Code, DiskLastStatus);
++}
++
+ // SECURITY UNLOCK (0xF2, user password) with the pass-through code (the reference sends the IOCTL to Partition0; ours runs on the boot thread, which cannot own
+ // IRPs), then IDENTIFY again and INITIALIZE DEVICE PARAMETERS (16 heads, 63 sectors). Failures: fatal error 6 (unlock, except on manufacturing units) or 8 (the
+ // follow-up commands).
+@@ -526,7 +533,7 @@ static void CopyIdentifyString(const USHORT *words, ULONG count, char *out, STRI
+     if (NT_SUCCESS(status) && !(p.IdeReg.bCommandReg & IDE_STATUS_ERR))
+         DiskSecurityUnlocked = TRUE;
+     else if (!(titles::ConsoleGameRegion & 0x80000000))
+-        user_interface::ShowFatalError(6);
++        DiskFailed(6); // still locked: the title may unlock it
+     KIRQL old = KfRaiseIrql(IdexChannelObject.InterruptIrql);
+     bool ok = DiskCommand(0xEC, 0, 0) || (inb(IDE_ALT_STATUS) & IDE_STATUS_DRQ);
+     if (ok) {
+@@ -543,7 +550,7 @@ static void CopyIdentifyString(const USHORT *words, ULONG count, char *out, STRI
+     }
+     KfLowerIrql(old);
+     if (!ok)
+-        user_interface::ShowFatalError(8);
++        DiskFailed(8);
+ }
+ 
+ // End of disk init (cold boot, retail units): count the power cycle in the refurb record (on the disk, so it runs on a system thread: the title launcher calls
+@@ -597,19 +604,19 @@ void CountDiskPowerCycle() {
+         if (ms >= 30000) {
+             DiskLastStatus = st;
+             XK_SERIAL("disk: not ready after 30 s, status %#x\n", st);
+-            user_interface::ShowFatalError(7);
++            return DiskFailed(7);
+         }
+         KeStallExecutionProcessor(10);
+     }
+     KIRQL old = KfRaiseIrql(IdexChannelObject.InterruptIrql);
+     DiskLastStatus = inb(IDE_ALT_STATUS);
+     if (!DiskCommand(0xEF, 0x03, 0x0C) || !DiskCommand(0xEF, 0x03, 0x42)) // PIO 4, UDMA 2
+-        user_interface::ShowFatalError((DiskLastStatus = inb(IDE_ALT_STATUS), 9));
++        return KfLowerIrql(old), DiskFailed((DiskLastStatus = inb(IDE_ALT_STATUS), 9));
+     outb(IDE_DRIVE, 0xE0);
+     outb(IDE_COMMAND, 0xEC); // IDENTIFY DEVICE
+     KeStallExecutionProcessor(1);
+     if (!WaitForIdeStatus(IDE_STATUS_BSY | IDE_STATUS_DRQ, IDE_STATUS_DRQ, 5000000))
+-        user_interface::ShowFatalError((DiskLastStatus = inb(IDE_ALT_STATUS), 8));
++        return KfLowerIrql(old), DiskFailed((DiskLastStatus = inb(IDE_ALT_STATUS), 8));
+     USHORT id[256];
+     for (auto &w : id)
+         w = inw(IDE_DATA);
+@@ -627,7 +634,7 @@ void CountDiskPowerCycle() {
+             DiskLengthInSectors = n;
+     }
+     if (DiskLengthInSectors < 0xEE8AB0)
+-        user_interface::ShowFatalError((DiskLastStatus = inb(IDE_ALT_STATUS), 9));
++        DiskFailed((DiskLastStatus = inb(IDE_ALT_STATUS), 9));
+     DiskSecurityWord = id[128];
+     XK_SERIAL("disk: %.40s, %lu sectors%s, security %#x, status %#x\n", DiskModel, (ULONG)DiskLengthInSectors, DiskSupportsLba48 ? " (LBA48)" : "",
+               DiskSecurityWord, DiskLastStatus);
+diff --git a/kernel/src/storage/disk_layout.cpp b/kernel/src/storage/disk_layout.cpp
+index 6822110..0904143 100644
+--- a/kernel/src/storage/disk_layout.cpp
++++ b/kernel/src/storage/disk_layout.cpp
+@@ -11,6 +11,7 @@
+ #include <filesystems/filesystems.h>
+ #include <io/io.h>
+ #include <memory/memory.h>
++#include <titles/titles.h>
+ #include <objects/objects.h>
+ #include <core/core.h>
+ #include <boot_splash/boot_splash.h>
+@@ -443,11 +444,14 @@ void DetectDiskLayout() {
+     if (!DiskLayoutKnown) {
+         // A blank or foreign disk is formatted only on a cold boot, while the boot-only code that recognises it is there: a quick reboot finds the disk the
+         // cold boot left.
+-        bool coldBoot = memory::BootPagesPresent();
++        bool coldBoot = memory::BootPagesPresent() && !titles::HasFlashTitle(); // with one, formatting is the title's choice
+         auto scratch = coldBoot ? (PUCHAR)MmAllocateSystemMemory(DISK_FORMAT_SCRATCH, PAGE_READWRITE) : nullptr;
+         if (scratch)
+             DiskFormatIfBlank(scratch);
+-        DiskReadLayout();
++        if (hardware::ide::DiskLengthInSectors)
++            DiskReadLayout();
++        else
++            DiskHasForeignLayout = TRUE; // no disk (only with a title in flash): no partitions
+         if (scratch && !DiskHasEXFATLayout) {
+             char what[64];
+             ULONG found = DescribeDisk(hardware::ide::DiskLengthInSectors, &FormatIo, scratch, what, sizeof(what));
+diff --git a/kernel/src/titles/title_flash.cpp b/kernel/src/titles/title_flash.cpp
+new file mode 100644
+index 0000000..cb66ba1
+--- /dev/null
++++ b/kernel/src/titles/title_flash.cpp
+@@ -0,0 +1,444 @@
++// A title in the modchip's flash (PrometheOS addition): the console boots straight into it, with or without a hard disk.
++//
++// The image packer writes a record into the boot bank (at RECORD_AT) that says where the packed XBE is, as up to four pieces, each with the bank register write
++// that brings it into the flash window. At a cold boot the XBE is read, unpacked (LZMA after an x86 branch filter, for which the packer checks the size) and
++// kept in RAM as the one file of a read-only device, \Device\Flash0\default.xbe: the title loader then opens it like any other XBE, sections it loads later
++// included. Without a record nothing here runs and the kernel behaves as usual.
++//
++// With one, the disk belongs to the title: the kernel neither formats a blank or foreign disk nor stops when the disk is missing, locked or broken.
++#include <titles/titles.h>
++#include <io/io.h>
++#include <core/core.h>
++#include <memory/memory.h>
++#include <objects/objects.h>
++#include <runtime/runtime.h>
++#include <diagnostics/diagnostics.h>
++#include <arch/arch.h>
++
++namespace xk::titles {
++
++namespace {
++
++constexpr ULONG FLASH = 0xFF000000;             // the flash window, mapped uncached by the memory manager up to 0xFF7FFFFF
++constexpr ULONG BOOT_BANK = FLASH + 0x7C0000;   // the boot bank there (modchips repeat it through the window)
++constexpr ULONG RECORD_AT = 0x5F80;             // in the gap after the 2BL
++constexpr ULONG RECORD_MAGIC = 0x4C46584F;      // 'OXFL'
++constexpr ULONG MAX_PIECES = 4, MAX_PACKED = 0x400000, MAX_SIZE = 0x1000000;
++
++struct FLASH_PIECE {
++    ULONG Offset, Length;   // in the flash window, after Bank is written
++    ULONG Bank;             // the bank register's value
++};
++struct FLASH_RECORD {
++    ULONG Magic;
++    ULONG Size, Packed, Crc;    // the XBE, its packed length, the CRC-32 of the packed bytes
++    ULONG Properties;           // LZMA: lc | lp << 8 | pb << 16
++    USHORT Port, BootBank;      // the bank register (0: none, the pieces are always visible) and its value for the boot bank
++    ULONG Count;
++    FLASH_PIECE Pieces[MAX_PIECES];
++};
++static_assert(sizeof(FLASH_RECORD) <= 0x5FE0 - RECORD_AT);
++
++FLASH_RECORD Record;
++bool RecordRead;
++PUCHAR Image; // the unpacked XBE
++PDEVICE_OBJECT FlashDevice;
++
++// --- LZMA (a raw LZMA1 stream, no end marker), after Igor Pavlov's public-domain specification
++
++struct LzmaDecoder {
++    const UCHAR *In, *InEnd;
++    PUCHAR Out;
++    ULONG OutSize, Range, Code, Lc, Lp, Pb;
++    USHORT *Probs;
++
++    // The probabilities' places in Probs.
++    enum {
++        IsMatch = 0, IsRep = 192, IsRepG0 = 204, IsRepG1 = 216, IsRepG2 = 228, IsRep0Long = 240, PosSlot = 432, PosSpecial = 688, Align = 804,
++        LenCoder = 820, RepLenCoder = 1334, Literal = 1848
++    };
++    static ULONG ProbCount(ULONG lcLp) {
++        return Literal + (0x300u << lcLp);
++    }
++
++    ULONG Bit(USHORT *p) {
++        ULONG bound = (Range >> 11) * *p, bit;
++        if (Code < bound) {
++            *p += (2048 - *p) >> 5;
++            Range = bound;
++            bit = 0;
++        } else {
++            *p -= *p >> 5;
++            Code -= bound;
++            Range -= bound;
++            bit = 1;
++        }
++        Normalize();
++        return bit;
++    }
++    void Normalize() {
++        if (Range < (1u << 24)) {
++            Range <<= 8;
++            Code = Code << 8 | (In < InEnd ? *In : 0);
++            In++;
++        }
++    }
++    ULONG Direct(ULONG count) {
++        ULONG v = 0;
++        while (count--) {
++            Range >>= 1;
++            ULONG bit = Code >= Range;
++            if (bit)
++                Code -= Range;
++            v = v << 1 | bit;
++            Normalize();
++        }
++        return v;
++    }
++    ULONG Tree(USHORT *p, ULONG bits) {
++        ULONG m = 1;
++        for (ULONG i = 0; i < bits; i++)
++            m = m << 1 | Bit(p + m);
++        return m - (1u << bits);
++    }
++    ULONG ReverseTree(USHORT *p, ULONG bits) {
++        ULONG m = 1, v = 0;
++        for (ULONG i = 0; i < bits; i++) {
++            ULONG bit = Bit(p + m);
++            m = m << 1 | bit;
++            v |= bit << i;
++        }
++        return v;
++    }
++    ULONG Length(USHORT *p, ULONG posState) { // choice, choice 2, low[16][8], mid[16][8], high[256]
++        if (!Bit(p))
++            return Tree(p + 2 + (posState << 3), 3);
++        if (!Bit(p + 1))
++            return 8 + Tree(p + 130 + (posState << 3), 3);
++        return 16 + Tree(p + 258, 8);
++    }
++
++    bool Run() {
++        for (ULONG i = 0; i < ProbCount(Lc + Lp); i++)
++            Probs[i] = 1024;
++        if (InEnd - In < 5 || *In++)
++            return false;
++        Range = 0xFFFFFFFF;
++        Code = 0;
++        for (ULONG i = 0; i < 4; i++)
++            Code = Code << 8 | *In++;
++        ULONG state = 0, rep0 = 0, rep1 = 0, rep2 = 0, rep3 = 0, pos = 0;
++        while (pos < OutSize) {
++            if (In > InEnd + 4)
++                return false; // ran past its input
++            ULONG posState = pos & ((1u << Pb) - 1);
++            if (!Bit(Probs + IsMatch + (state << 4) + posState)) {
++                ULONG previous = pos ? Out[pos - 1] : 0;
++                USHORT *p = Probs + Literal + 0x300 * (((pos & ((1u << Lp) - 1)) << Lc) + (previous >> (8 - Lc)));
++                ULONG symbol = 1;
++                if (state >= 7) {
++                    ULONG match = Out[pos - rep0 - 1];
++                    do {
++                        ULONG matchBit = match >> 7 & 1;
++                        match <<= 1;
++                        ULONG bit = Bit(p + ((1 + matchBit) << 8) + symbol);
++                        symbol = symbol << 1 | bit;
++                        if (matchBit != bit)
++                            break;
++                    } while (symbol < 0x100);
++                }
++                while (symbol < 0x100)
++                    symbol = symbol << 1 | Bit(p + symbol);
++                Out[pos++] = (UCHAR)symbol;
++                state = state < 4 ? 0 : state < 10 ? state - 3 : state - 6;
++                continue;
++            }
++            ULONG length;
++            if (Bit(Probs + IsRep + state)) {
++                if (!pos)
++                    return false;
++                if (!Bit(Probs + IsRepG0 + state)) {
++                    if (!Bit(Probs + IsRep0Long + (state << 4) + posState)) {
++                        if (rep0 >= pos)
++                            return false;
++                        Out[pos] = Out[pos - rep0 - 1];
++                        pos++;
++                        state = state < 7 ? 9 : 11;
++                        continue;
++                    }
++                } else {
++                    ULONG distance;
++                    if (!Bit(Probs + IsRepG1 + state)) {
++                        distance = rep1;
++                    } else {
++                        if (!Bit(Probs + IsRepG2 + state)) {
++                            distance = rep2;
++                        } else {
++                            distance = rep3;
++                            rep3 = rep2;
++                        }
++                        rep2 = rep1;
++                    }
++                    rep1 = rep0;
++                    rep0 = distance;
++                }
++                length = Length(Probs + RepLenCoder, posState);
++                state = state < 7 ? 8 : 11;
++            } else {
++                rep3 = rep2;
++                rep2 = rep1;
++                rep1 = rep0;
++                length = Length(Probs + LenCoder, posState);
++                state = state < 7 ? 7 : 10;
++                ULONG slot = Tree(Probs + PosSlot + ((length < 3 ? length : 3) << 6), 6);
++                if (slot < 4) {
++                    rep0 = slot;
++                } else {
++                    ULONG direct = (slot >> 1) - 1;
++                    rep0 = (2 | (slot & 1)) << direct;
++                    if (slot < 14)
++                        rep0 += ReverseTree(Probs + PosSpecial + rep0 - slot, direct);
++                    else {
++                        rep0 += Direct(direct - 4) << 4;
++                        rep0 += ReverseTree(Probs + Align, 4);
++                    }
++                }
++            }
++            length += 2;
++            if (rep0 >= pos || length > OutSize - pos)
++                return false;
++            for (; length; length--, pos++)
++                Out[pos] = Out[pos - rep0 - 1];
++        }
++        return true;
++    }
++};
++
++// The packer's x86 filter (E8/E9 targets made absolute, as xz's), undone.
++void UndoBranchFilter(PUCHAR data, ULONG size) {
++    static const UCHAR allowed[8] = {1, 1, 1, 0, 1, 0, 0, 0}, bitNumber[8] = {0, 1, 2, 2, 3, 3, 3, 3};
++    auto top = [](UCHAR b) {
++        return b == 0 || b == 0xFF;
++    };
++    if (size < 5)
++        return;
++    ULONG mask = 0, previous = (ULONG)-5;
++    for (ULONG at = 0; at <= size - 5;) {
++        if ((data[at] & 0xFE) != 0xE8) {
++            at++;
++            continue;
++        }
++        ULONG distance = at - previous;
++        previous = at;
++        if (distance > 5) {
++            mask = 0;
++        } else {
++            for (ULONG i = 0; i < distance; i++)
++                mask = (mask & 0x77) << 1;
++        }
++        UCHAR b = data[at + 4];
++        if (top(b) && allowed[mask >> 1 & 7] && (mask >> 1) < 0x10) {
++            ULONG value = (ULONG)b << 24 | (ULONG)data[at + 3] << 16 | (ULONG)data[at + 2] << 8 | data[at + 1], target;
++            for (;;) {
++                target = value - (at + 5);
++                if (!mask)
++                    break;
++                ULONG shift = bitNumber[mask >> 1] * 8;
++                b = (UCHAR)(target >> (24 - shift));
++                if (!top(b))
++                    break;
++                value = target ^ ((1u << (32 - shift)) - 1);
++            }
++            data[at + 4] = (UCHAR)~((target >> 24 & 1) - 1);
++            data[at + 3] = (UCHAR)(target >> 16);
++            data[at + 2] = (UCHAR)(target >> 8);
++            data[at + 1] = (UCHAR)target;
++            at += 5;
++            mask = 0;
++        } else {
++            at++;
++            mask |= 1;
++            if (top(b))
++                mask |= 0x10;
++        }
++    }
++}
++
++ULONG Crc32(const UCHAR *data, ULONG size) {
++    ULONG table[16], crc = 0xFFFFFFFF;
++    for (ULONG i = 0; i < 16; i++) {
++        ULONG c = i;
++        for (ULONG k = 0; k < 4; k++)
++            c = c >> 1 ^ (c & 1 ? 0xEDB88320 : 0);
++        table[i] = c;
++    }
++    while (size--) {
++        crc ^= *data++;
++        crc = crc >> 4 ^ table[crc & 15];
++        crc = crc >> 4 ^ table[crc & 15];
++    }
++    return ~crc;
++}
++
++// --- The device: one file, default.xbe
++
++NTSTATUS Complete(PIRP Irp, NTSTATUS Status, ULONG_PTR Information = 0) {
++    Irp->IoStatus.Status = Status;
++    Irp->IoStatus.Information = NT_SUCCESS(Status) ? Information : 0;
++    IofCompleteRequest(Irp, 0);
++    return Status;
++}
++
++NTSTATUS NTAPI FlashCreate(PDEVICE_OBJECT, PIRP Irp) {
++    constexpr char name[] = "\\default.xbe";
++    PIO_STACK_LOCATION s = IoGetCurrentIrpStackLocation(Irp);
++    const OBJECT_STRING *n = s->Parameters.Create.RemainingName;
++    ULONG disposition = s->Parameters.Create.Options >> 24;
++    if (n->Length != sizeof(name) - 1 || strncasecmp(n->Buffer, name, sizeof(name) - 1) != 0)
++        return Complete(Irp, STATUS_OBJECT_NAME_NOT_FOUND);
++    if ((disposition != FILE_OPEN && disposition != FILE_OPEN_IF) || (s->Parameters.Create.DesiredAccess & 2 /*FILE_WRITE_DATA*/))
++        return Complete(Irp, STATUS_ACCESS_DENIED);
++    s->FileObject->ReadAccess = TRUE; // no share check here, which would set it
++    return Complete(Irp, STATUS_SUCCESS, 1 /*FILE_OPENED*/);
++}
++
++NTSTATUS NTAPI FlashSuccess(PDEVICE_OBJECT, PIRP Irp) {
++    return Complete(Irp, STATUS_SUCCESS);
++}
++
++NTSTATUS NTAPI FlashRead(PDEVICE_OBJECT, PIRP Irp) {
++    PIO_STACK_LOCATION s = IoGetCurrentIrpStackLocation(Irp);
++    LONGLONG offset = s->Parameters.Read.ByteOffset.QuadPart;
++    ULONG length = s->Parameters.Read.Length;
++    if (offset < 0 || Irp->SegmentArray)
++        return Complete(Irp, STATUS_INVALID_PARAMETER);
++    if (offset >= Record.Size)
++        return Complete(Irp, length ? STATUS_END_OF_FILE : STATUS_SUCCESS);
++    if (length > Record.Size - (ULONG)offset)
++        length = Record.Size - (ULONG)offset;
++    memcpy((PUCHAR)Irp->UserBuffer + s->Parameters.Read.BufferOffset, Image + (ULONG)offset, length);
++    return Complete(Irp, STATUS_SUCCESS, length);
++}
++
++NTSTATUS NTAPI FlashQueryFile(PDEVICE_OBJECT, PIRP Irp) {
++    PIO_STACK_LOCATION s = IoGetCurrentIrpStackLocation(Irp);
++    if (s->Parameters.QueryFile.FileInformationClass != FileStandardInformation || s->Parameters.QueryFile.Length < 24)
++        return Complete(Irp, STATUS_INVALID_PARAMETER);
++    auto out = (PULONG)Irp->UserBuffer; // allocation size, end of file, links, delete pending and directory
++    memset(out, 0, 24);
++    out[0] = out[2] = Record.Size;
++    out[4] = 1;
++    return Complete(Irp, STATUS_SUCCESS, 24);
++}
++
++NTSTATUS NTAPI FlashQueryVolume(PDEVICE_OBJECT, PIRP Irp) {
++    PIO_STACK_LOCATION s = IoGetCurrentIrpStackLocation(Irp);
++    if (s->Parameters.QueryVolume.FsInformationClass != FileFsDeviceInformation || s->Parameters.QueryVolume.Length < 8)
++        return Complete(Irp, STATUS_INVALID_PARAMETER);
++    auto out = (PULONG)Irp->UserBuffer;
++    out[0] = FILE_DEVICE_DISK; // the loader's media check: as from the hard disk
++    out[1] = 0;
++    return Complete(Irp, STATUS_SUCCESS, 8);
++}
++
++// Filled in when the device is made: initialised data would count against the quick reboot's copy of .data (src/arch/entry.S).
++DRIVER_OBJECT FlashDriverObject;
++
++void InitFlashDriver() {
++    for (auto &f : FlashDriverObject.MajorFunction)
++        f = IoInvalidDeviceRequest;
++    FlashDriverObject.MajorFunction[IRP_MJ_CREATE] = FlashCreate;
++    FlashDriverObject.MajorFunction[IRP_MJ_CLOSE] = FlashSuccess;
++    FlashDriverObject.MajorFunction[IRP_MJ_CLEANUP] = FlashSuccess;
++    FlashDriverObject.MajorFunction[IRP_MJ_READ] = FlashRead;
++    FlashDriverObject.MajorFunction[IRP_MJ_QUERY_INFORMATION] = FlashQueryFile;
++    FlashDriverObject.MajorFunction[IRP_MJ_QUERY_VOLUME_INFORMATION] = FlashQueryVolume;
++}
++
++// Unpacks the XBE into Image.
++bool UnpackImage() {
++    auto packed = (PUCHAR)MmAllocateSystemMemory(Record.Packed, PAGE_READWRITE);
++    if (!packed)
++        return false;
++    ULONG at = 0;
++    for (ULONG i = 0; i < Record.Count && at < Record.Packed; i++) {
++        const FLASH_PIECE &p = Record.Pieces[i];
++        ULONG n = p.Length < Record.Packed - at ? p.Length : Record.Packed - at;
++        if (Record.Port)
++            outb(Record.Port, (UCHAR)p.Bank);
++        auto from = (volatile const ULONG *)(FLASH + p.Offset);
++        for (ULONG k = 0; k < n; k += 4) {
++            ULONG v = from[k / 4];
++            memcpy(packed + at + k, &v, n - k < 4 ? n - k : 4);
++        }
++        at += n;
++    }
++    if (Record.Port)
++        outb(Record.Port, (UCHAR)Record.BootBank);
++    ULONG crc = at == Record.Packed ? Crc32(packed, at) : ~Record.Crc;
++    bool ok = crc == Record.Crc;
++    if (!ok)
++        XK_SERIAL("flash title: CRC %08lx, not %08lx\n", crc, Record.Crc);
++    LzmaDecoder d = {};
++    d.Lc = Record.Properties & 0xFF;
++    d.Lp = Record.Properties >> 8 & 0xFF;
++    d.Pb = Record.Properties >> 16 & 0xFF;
++    ok = ok && d.Lc <= 8 && d.Lp <= 4 && d.Pb <= 4 && d.Lc + d.Lp <= 4;
++    if (ok) {
++        Image = (PUCHAR)MmAllocateSystemMemory(Record.Size, PAGE_READWRITE);
++        d.Probs = (USHORT *)MmAllocateSystemMemory(LzmaDecoder::ProbCount(d.Lc + d.Lp) * sizeof(USHORT), PAGE_READWRITE);
++        ok = Image && d.Probs;
++    }
++    if (ok) {
++        d.In = packed;
++        d.InEnd = packed + Record.Packed;
++        d.Out = Image;
++        d.OutSize = Record.Size;
++        ok = d.Run();
++        if (ok)
++            UndoBranchFilter(Image, Record.Size);
++        else
++            XK_SERIAL("flash title: the packed data is damaged\n");
++    }
++    if (d.Probs)
++        MmFreeSystemMemory(d.Probs, 0);
++    MmFreeSystemMemory(packed, 0);
++    if (!ok && Image) {
++        MmFreeSystemMemory(Image, 0);
++        Image = nullptr;
++    }
++    return ok;
++}
++
++} // namespace
++
++bool HasFlashTitle() {
++    if (!RecordRead) {
++        auto from = (volatile const ULONG *)(BOOT_BANK + RECORD_AT);
++        for (ULONG i = 0; i < sizeof(Record) / 4; i++)
++            ((PULONG)&Record)[i] = from[i];
++        if (Record.Count > MAX_PIECES || !Record.Size || Record.Size > MAX_SIZE || !Record.Packed || Record.Packed > MAX_PACKED)
++            Record.Magic = 0;
++        RecordRead = true;
++    }
++    return Record.Magic == RECORD_MAGIC;
++}
++
++// Makes \Device\Flash0\default.xbe; its path, or null.
++PCSZ OpenFlashTitle() {
++    if (!HasFlashTitle())
++        return nullptr;
++    if (!FlashDevice) {
++        [[maybe_unused]] ULONGLONG start = KeQueryInterruptTime();
++        if (!UnpackImage())
++            return nullptr;
++        InitFlashDriver();
++        if (!NT_SUCCESS(io::CreateDevice(&FlashDriverObject, 0, "\\Device\\Flash0", FILE_DEVICE_UNKNOWN, &FlashDevice)))
++            return nullptr;
++        FlashDevice->Flags &= ~DO_DEVICE_INITIALIZING;
++        XK_SERIAL("flash title: %lu bytes from %lu in %lu ms\n", Record.Size, Record.Packed, (ULONG)((KeQueryInterruptTime() - start) / 10000));
++    }
++    return "\\Device\\Flash0\\default.xbe";
++}
++
++} // namespace xk::titles
+diff --git a/kernel/src/titles/title_loader.cpp b/kernel/src/titles/title_loader.cpp
+index 524bcc3..49132ca 100644
+--- a/kernel/src/titles/title_loader.cpp
++++ b/kernel/src/titles/title_loader.cpp
+@@ -1091,6 +1091,13 @@ static bool LoadDiskCheckApp(ULONG Place) {
+ }
+ 
+ void LaunchAtColdBoot() {
++    // A title in the modchip's flash comes before everything that needs a disk, a dashboard or C:\OXOS.
++    if (PCSZ flash = OpenFlashTitle()) {
++        if (NT_SUCCESS(LoadFromFolder(flash, PathFolderLength(flash)))) {
++            TitleLaunched = 1;
++            return;
++        }
++    }
+     if (hardware::chipset::BootFlags & 0x20) // the previous boot ended in a fatal error (scratch 2)
+         user_interface::ShowFatalError(21);
+     hardware::ide::CountDiskPowerCycle();
+diff --git a/kernel/src/titles/titles.h b/kernel/src/titles/titles.h
+index a131cac..12c2368 100644
+--- a/kernel/src/titles/titles.h
++++ b/kernel/src/titles/titles.h
+@@ -40,6 +40,9 @@ bool ServeFileManager();
+ // kept from the memory manager until then.
+ void ReadNetbootTitle();
+ bool LaunchNetbootTitle();                        // boot-only: call it only while memory::BootPagesPresent()
++// A title in the modchip's flash (title_flash.cpp): whether the boot bank has a record of one, and its path once unpacked (null: none, or damaged).
++bool HasFlashTitle();
++PCSZ OpenFlashTitle();
+ bool HasNetbootTitle();                           // boot-only: netboot delivered a title for this cold boot
+ NTSTATUS LoadImage(PCSZ Path, BOOLEAN Dashboard, char *Target = nullptr); // load an XBE (titles/title_loader.cpp); the caller enters it
+ // Exported as oxos_title_launch (spec/oxos_internal/34 §7.3): stops the running title (its threads suspended) and starts Path (a \Device\ path to an XBE),

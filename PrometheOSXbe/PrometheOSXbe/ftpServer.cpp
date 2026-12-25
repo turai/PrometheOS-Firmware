@@ -101,6 +101,14 @@ typedef struct FTP_FILE_END_OF_FILE_INFORMATION {
     LARGE_INTEGER EndOfFile;
 } FTP_FILE_END_OF_FILE_INFORMATION;
 
+#ifdef RXDK
+inline NTSTATUS NtSetInformationFile(HANDLE file, IO_STATUS_BLOCK* status, PVOID information, ULONG length, ULONG informationClass) {
+    return NtSetInformationFile(file, status, information, length, (FILE_INFORMATION_CLASS)informationClass);
+}
+inline NTSTATUS NtQueryFullAttributesFile(OBJECT_ATTRIBUTES* attributes, PVOID information) {
+    return NtQueryFullAttributesFile(attributes, (PFILE_NETWORK_OPEN_INFORMATION)information);
+}
+#else
 extern "C" {
 NTSTATUS WINAPI NtCreateFile(HANDLE* FileHandle, ACCESS_MASK DesiredAccess, OBJECT_ATTRIBUTES* ObjectAttributes,
     IO_STATUS_BLOCK* IoStatusBlock, LARGE_INTEGER* AllocationSize, ULONG FileAttributes, ULONG ShareAccess,
@@ -110,6 +118,7 @@ NTSTATUS WINAPI NtSetInformationFile(
 NTSTATUS WINAPI NtQueryFullAttributesFile(OBJECT_ATTRIBUTES* ObjectAttributes, PVOID FileInformation);
 NTSTATUS WINAPI NtFlushBuffersFile(HANDLE FileHandle, IO_STATUS_BLOCK* IoStatusBlock);
 }
+#endif
 
 namespace {
 

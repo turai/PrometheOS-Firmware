@@ -1,4 +1,4 @@
-#include "scenemanager.h"
+#include "sceneManager.h"
 #include "scene.h"
 #include "flashFlowScene.h"
 #include "removeScene.h"
@@ -34,15 +34,15 @@
 #include "launcherFlowScene.h"
 #include "dlcSignerScene.h"
 #include "xecuter4SettingsScene.h"
-#include "..\wirelessAdapterSetupScene.h"
+#include "../wirelessAdapterSetupScene.h"
 #include "xdonLockoutScene.h"
 
-#include "..\xboxConfig.h"
-#include "..\context.h"
-#include "..\settingsManager.h"
-#include "..\stringUtility.h"
-#include "..\pointerVector.h"
-#include "..\Threads\lcdRender.h"
+#include "../xboxConfig.h"
+#include "../context.h"
+#include "../settingsManager.h"
+#include "../stringUtility.h"
+#include "../pointerVector.h"
+#include "../Threads/lcdRender.h"
 
 #include <xtl.h>
 

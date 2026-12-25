@@ -2,13 +2,13 @@
 #include <xtl.h>
 #include <xgraphics.h>
 
-#include "ListItems\listItem.h"
-#include "ListItems\listItemBool.h"
-#include "ListItems\listItemEnum.h"
-#include "Scenes\filePickerScene.h"
-#include "Scenes\hexpadScene.h"
-#include "Scenes\keyboardScene.h"
-#include "Scenes\sceneManager.h"
+#include "ListItems/listItem.h"
+#include "ListItems/listItemBool.h"
+#include "ListItems/listItemEnum.h"
+#include "Scenes/filePickerScene.h"
+#include "Scenes/hexpadScene.h"
+#include "Scenes/keyboardScene.h"
+#include "Scenes/sceneManager.h"
 #include "component.h"
 #include "context.h"
 #include "drawing.h"
@@ -23,7 +23,7 @@
 
 #include "WirelessAdapterIcons.h"
 
-const STATE_USER_INPUT_REQUIRED_FLAG = 1 << 31;
+const int STATE_USER_INPUT_REQUIRED_FLAG = 1 << 31;
 
 static LPDIRECT3DTEXTURE8 WirelessAdapterIcons = NULL;
 

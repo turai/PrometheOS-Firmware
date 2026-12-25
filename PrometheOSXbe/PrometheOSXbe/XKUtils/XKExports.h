@@ -47,7 +47,7 @@ Reason: Prepared 0.2 for Public Release
 #pragma once
 
 #include <xtl.h>
-#include "..\xboxInternals.h"
+#include "../xboxinternals.h"
 
 #ifdef _DEBUG
 #define OUTPUT_DEBUG_STRING(s) OutputDebugStringA(s)
@@ -78,6 +78,7 @@ Reason: Prepared 0.2 for Public Release
 #define DriveZ "\\??\\Z:"
 #define DeviceZ "\\Device\\Harddisk0\\Partition5"
 
+#ifndef RXDK
 typedef CONST SHORT CSHORT;
 
 struct XBOX_KRNL_VERSION {
@@ -92,7 +93,7 @@ typedef struct _STRINGX {
     USHORT MaximumLength;
     PSTR Buffer;
 } UNICODE_STRING, *PUNICODE_STRING, ANSI_STRING, *PANSI_STRING;
-
+#endif
 // for use with IOCTL
 // typedef struct _IO_STATUS_BLOCK {
 //     union
@@ -180,6 +181,7 @@ typedef struct _STRINGX {
 #define CTL_CODE(DeviceType, Function, Method, Access)                                                                 \
     (((DeviceType) << 16) | ((Access) << 14) | ((Function) << 2) | (Method))
 
+#ifndef RXDK
 // Kernel Exports for doing all the cool stuff !!
 extern "C" {
 // XBOXAPI LONG WINAPI RtlInitAnsiString(OUT PANSI_STRING DestinationString, IN LPCSTR SourceString);
@@ -223,3 +225,4 @@ extern "C" XBOXAPI LPVOID ExpCdRomBootROMStringBuffer; // IdexCdRomDeviceNameBuf
 extern "C" XBOXAPI LPVOID XboxKrnlVersion;
 extern "C" XBOXAPI LPVOID XboxEEPROMKey;
 // extern "C" XBOXAPI LPVOID XboxHDKey;
+#endif

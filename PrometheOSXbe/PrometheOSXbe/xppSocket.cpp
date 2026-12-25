@@ -1,11 +1,21 @@
-#include "xppsocket.h"
+#include "xppSocket.h"
 #include "trampoline.h"
 #include "utils.h"
 #include "xboxinternals.h"
 #include "xnet.h"
 #include <xtl.h>
 
-const BUF_SIZE = 1500;
+const int BUF_SIZE = 1500;
+
+// Whole instructions at the start of CXnEnet::EnetRecv that make room for the 5 byte jump. They are the SDK's compiler's
+// choice: look at its disassembly again when the SDK changes (RXDK's is pinned, see .github/workflows/build.yml).
+#ifdef RXDK
+const int ENET_RECV_HOOKED_BYTES = 8; // mov edx, [esp+8]; mov eax, [esp+4]
+// The hook writes into XNet's code. The XDK project does this with the linker's /SECTION:XNET,ERW.
+__asm__(".section .drectve,\"yni\"\n .ascii \" /section:XNET,erw\"\n .text\n");
+#else
+const int ENET_RECV_HOOKED_BYTES = 5;
+#endif
 
 typedef void (CXnEnet::*PMFNCXNENETENETRECV)(CPacket *, unsigned int); // member pfn
 typedef void(__fastcall *PFNCXNENETENETRECV)(CXnEnet *, int /* <- dude tried to mog */, CPacket *,
@@ -62,7 +72,7 @@ xppSocket::xppSocket()
     // only hook when this "socket" is used
     if (gTrampoline == NULL)
     {
-        gTrampoline = new Trampoline((void *)gCXnEnetRecvXDKVAddr, 5, (void *)&xppSocket::CXnEnetRecvInterceptor);
+        gTrampoline = new Trampoline((void *)gCXnEnetRecvXDKVAddr, ENET_RECV_HOOKED_BYTES, (void *)&xppSocket::CXnEnetRecvInterceptor);
     }
     gTrampoline->activate();
     XNetGetTitleXnAddr(&this->xna);
@@ -165,7 +175,11 @@ bool xppSocket::sendCommand(xppCommand *command, unsigned char retries, unsigned
 void xppSocket::send(xppCommand *command)
 {
     unsigned int packetLen = command->len();
+#ifdef RXDK
+    CPacket *packet = g_pXn->PacketAlloc(PKT_POOL_TAG, PKTF_TYPE_ENET, packetLen + xppCommand::XPP_HEADER_LEN, 0, NULL);
+#else
     CPacket *packet = g_pXn->PacketAlloc(PKT_POOL_TAG, PKTF_TYPE_ENET, packetLen, 0, 0, NULL);
+#endif
     ASSERT(packet != NULL);
     // some sculpting still required but if it works it works
     packet->cbData = packetLen + 12;

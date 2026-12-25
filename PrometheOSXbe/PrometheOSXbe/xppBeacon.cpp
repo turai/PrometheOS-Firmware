@@ -4,12 +4,12 @@ xppBeaconRequest::xppBeaconRequest(XNADDR *xna, const unsigned char *dstMac) : x
 {
 }
 
-const AUTH_STATUS_OFFSET = 0;
-const AUTH_STATUS_LEN = 1;
-const SMOOTHED_RSSI_OFFSET = AUTH_STATUS_OFFSET + AUTH_STATUS_LEN;
-const SMOOTHED_RSSI_LEN = 1;
-const TX_RATE_CODE_OFFSET = SMOOTHED_RSSI_OFFSET + SMOOTHED_RSSI_LEN;
-const TX_RATE_CODE_LEN = 1;
+const int AUTH_STATUS_OFFSET = 0;
+const int AUTH_STATUS_LEN = 1;
+const int SMOOTHED_RSSI_OFFSET = AUTH_STATUS_OFFSET + AUTH_STATUS_LEN;
+const int SMOOTHED_RSSI_LEN = 1;
+const int TX_RATE_CODE_OFFSET = SMOOTHED_RSSI_OFFSET + SMOOTHED_RSSI_LEN;
+const int TX_RATE_CODE_LEN = 1;
 
 xppBeaconResponse::xppBeaconResponse(const unsigned char *buf)
 {

@@ -1,5 +1,13 @@
+// Without xppSecrets.h (README.md) the secrets are zeros, and XPP adapters are refused. Visual Studio 2003 has no __has_include and needs the file.
+#ifdef __has_include
+#if !__has_include("xppSecrets.h")
+#define XPP_NO_SECRETS
+#endif
+#endif
+#ifndef XPP_NO_SECRETS
 #include "xppSecrets.h"
-#include "xpphandshake.h"
+#endif
+#include "xppHandshake.h"
 
 extern "C"
 {
@@ -7,6 +15,16 @@ extern "C"
                                                 unsigned long dataLen, unsigned char *dataAlt, unsigned long dataAltLen,
                                                 unsigned char *macOut);
 }
+
+const int HMAC_KEY_LEN = 16;
+const int HMAC_SALT_LEN = 117;
+const int COMPAT_STRING_LEN = 84;
+
+#ifdef XPP_NO_SECRETS
+static const unsigned char XPP_SECRET_HMAC_KEY[HMAC_KEY_LEN] = {0};
+static const unsigned char XPP_SECRET_HMAC_SALT[HMAC_SALT_LEN] = {0};
+static const unsigned char XPP_SECRET_COPYRIGHT[COMPAT_STRING_LEN] = {0};
+#endif
 
 const unsigned char BROADCAST_MACADDR[6] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
 
@@ -30,48 +48,47 @@ unsigned char *xppHandshakeRequest::getChallenge()
     return this->challenge;
 }
 
-const HMAC_OFFSET = 0;
-const HMAC_LEN = 20;
-const COMPAT_STRING_OFFSET = HMAC_OFFSET + HMAC_LEN;
-const COMPAT_STRING_LEN = 84;
-const ADAPTER_NAME_OFFSET = COMPAT_STRING_OFFSET + COMPAT_STRING_LEN;
-const ADAPTER_NAME_LEN = 32;
-const FIRMWARE_VERSION_OFFSET = ADAPTER_NAME_OFFSET + ADAPTER_NAME_LEN;
-const FIRMWARE_VERSION_LEN = 32;
-const BSSID_OFFSET = FIRMWARE_VERSION_OFFSET + FIRMWARE_VERSION_LEN;
-const BSSID_LEN = 6;
-const SEC_CAPS_OFFSET = BSSID_OFFSET + BSSID_LEN;
-const SEC_CAPS_LEN = 1;
-const CIPHER_CAPS_OFFSET = SEC_CAPS_OFFSET + SEC_CAPS_LEN;
-const CIPHER_CAPS_LEN = 1;
-const CHANNEL_ALLOWLIST_OFFSET = CIPHER_CAPS_OFFSET + CIPHER_CAPS_LEN;
-const CHANNEL_ALLOWLIST_LEN = 4;
-const CHANNEL_ALLOWLIST_EXT_OFFSET = CHANNEL_ALLOWLIST_OFFSET + CHANNEL_ALLOWLIST_LEN;
-const CHANNEL_ALLOWLIST_EXT_LEN = 28;
-const RADIO_MODE_CAPS_OFFSET = CHANNEL_ALLOWLIST_EXT_OFFSET + CHANNEL_ALLOWLIST_EXT_LEN;
-const RADIO_MODE_CAPS_LEN = 1;
-const DHCP_STATE_OFFSET = RADIO_MODE_CAPS_OFFSET + RADIO_MODE_CAPS_LEN;
-const DHCP_STATE_LEN = 1;
-const CURRENT_IPADDR_OFFSET = DHCP_STATE_OFFSET + DHCP_STATE_LEN;
-const CURRENT_IPADDR_LEN = 4;
-const RADIO_ACTIVE_OFFSET = CURRENT_IPADDR_OFFSET + CURRENT_IPADDR_LEN;
-const RADIO_ACTIVE_LEN = 1;
-const AUTH_STATUS_OFFSET = RADIO_ACTIVE_OFFSET + RADIO_ACTIVE_LEN;
-const AUTH_STATUS_LEN = 1;
-const RADIO_ACTIVE_FLAG_OFFSET = AUTH_STATUS_OFFSET + AUTH_STATUS_LEN;
-const RADIO_ACTIVE_FLAG_LEN = 1;
-const CURRENT_CHANNEL_OFFSET = RADIO_ACTIVE_FLAG_OFFSET + RADIO_ACTIVE_FLAG_LEN;
-const CURRENT_CHANNEL_LEN = 1;
-const AUTH_ALG_OFFSET = CURRENT_CHANNEL_OFFSET + CURRENT_CHANNEL_LEN;
-const AUTH_ALG_LEN = 1;
-const SSID_LEN_OFFSET = AUTH_ALG_OFFSET + AUTH_ALG_LEN;
-const SSID_LEN_LEN = 1;
-const SSID_OFFSET = SSID_LEN_OFFSET + SSID_LEN_LEN;
-const SSID_LEN = 32;
-const OPMODE_OFFSET = SSID_OFFSET + SSID_LEN;
-const OPMODE_LEN = 1;
-const LINK_STATE_OFFSET = OPMODE_OFFSET + OPMODE_LEN;
-const LINK_STATE_LEN = 1;
+const int HMAC_OFFSET = 0;
+const int HMAC_LEN = 20;
+const int COMPAT_STRING_OFFSET = HMAC_OFFSET + HMAC_LEN;
+const int ADAPTER_NAME_OFFSET = COMPAT_STRING_OFFSET + COMPAT_STRING_LEN;
+const int ADAPTER_NAME_LEN = 32;
+const int FIRMWARE_VERSION_OFFSET = ADAPTER_NAME_OFFSET + ADAPTER_NAME_LEN;
+const int FIRMWARE_VERSION_LEN = 32;
+const int BSSID_OFFSET = FIRMWARE_VERSION_OFFSET + FIRMWARE_VERSION_LEN;
+const int BSSID_LEN = 6;
+const int SEC_CAPS_OFFSET = BSSID_OFFSET + BSSID_LEN;
+const int SEC_CAPS_LEN = 1;
+const int CIPHER_CAPS_OFFSET = SEC_CAPS_OFFSET + SEC_CAPS_LEN;
+const int CIPHER_CAPS_LEN = 1;
+const int CHANNEL_ALLOWLIST_OFFSET = CIPHER_CAPS_OFFSET + CIPHER_CAPS_LEN;
+const int CHANNEL_ALLOWLIST_LEN = 4;
+const int CHANNEL_ALLOWLIST_EXT_OFFSET = CHANNEL_ALLOWLIST_OFFSET + CHANNEL_ALLOWLIST_LEN;
+const int CHANNEL_ALLOWLIST_EXT_LEN = 28;
+const int RADIO_MODE_CAPS_OFFSET = CHANNEL_ALLOWLIST_EXT_OFFSET + CHANNEL_ALLOWLIST_EXT_LEN;
+const int RADIO_MODE_CAPS_LEN = 1;
+const int DHCP_STATE_OFFSET = RADIO_MODE_CAPS_OFFSET + RADIO_MODE_CAPS_LEN;
+const int DHCP_STATE_LEN = 1;
+const int CURRENT_IPADDR_OFFSET = DHCP_STATE_OFFSET + DHCP_STATE_LEN;
+const int CURRENT_IPADDR_LEN = 4;
+const int RADIO_ACTIVE_OFFSET = CURRENT_IPADDR_OFFSET + CURRENT_IPADDR_LEN;
+const int RADIO_ACTIVE_LEN = 1;
+const int AUTH_STATUS_OFFSET = RADIO_ACTIVE_OFFSET + RADIO_ACTIVE_LEN;
+const int AUTH_STATUS_LEN = 1;
+const int RADIO_ACTIVE_FLAG_OFFSET = AUTH_STATUS_OFFSET + AUTH_STATUS_LEN;
+const int RADIO_ACTIVE_FLAG_LEN = 1;
+const int CURRENT_CHANNEL_OFFSET = RADIO_ACTIVE_FLAG_OFFSET + RADIO_ACTIVE_FLAG_LEN;
+const int CURRENT_CHANNEL_LEN = 1;
+const int AUTH_ALG_OFFSET = CURRENT_CHANNEL_OFFSET + CURRENT_CHANNEL_LEN;
+const int AUTH_ALG_LEN = 1;
+const int SSID_LEN_OFFSET = AUTH_ALG_OFFSET + AUTH_ALG_LEN;
+const int SSID_LEN_LEN = 1;
+const int SSID_OFFSET = SSID_LEN_OFFSET + SSID_LEN_LEN;
+const int SSID_LEN = 32;
+const int OPMODE_OFFSET = SSID_OFFSET + SSID_LEN;
+const int OPMODE_LEN = 1;
+const int LINK_STATE_OFFSET = OPMODE_OFFSET + OPMODE_LEN;
+const int LINK_STATE_LEN = 1;
 
 xppHandshakeResponse *xppHandshakeResponse::verifyThenParse(xppCommand *request, CEnetHdr *enetHdr,
                                                             const unsigned char *buf)
@@ -91,8 +108,8 @@ xppHandshakeResponse *xppHandshakeResponse::verifyThenParse(xppCommand *request,
     memcpy(hmacData, handshakeRequest->getChallenge(), 16);
     memcpy(hmacData + 16, enetHdr->srcMac, 6);
     unsigned char expectedMac[20];
-    XcHMAC((unsigned char *)XPP_SECRET_HMAC_KEY, 16, hmacData, 16 + 6, (unsigned char *)XPP_SECRET_HMAC_SALT, 117,
-           expectedMac);
+    XcHMAC((unsigned char *)XPP_SECRET_HMAC_KEY, HMAC_KEY_LEN, hmacData, 16 + 6, (unsigned char *)XPP_SECRET_HMAC_SALT,
+           HMAC_SALT_LEN, expectedMac);
     if (memcmp(receivedMac, expectedMac, 20) != 0)
     {
         return NULL;
@@ -118,6 +135,8 @@ xppHandshakeResponse::xppHandshakeResponse(const unsigned char *buf)
     this->currentChannel = *(unsigned char *)(buf + CURRENT_CHANNEL_OFFSET);
     this->authAlgorithm = (AuthAlgorithm) * (unsigned char *)(buf + AUTH_ALG_OFFSET);
     unsigned char ssidLength = *(unsigned char *)(buf + SSID_LEN_OFFSET);
+    if (ssidLength > SSID_LEN)
+        ssidLength = SSID_LEN;
     memcpy(this->ssid, buf + SSID_OFFSET, ssidLength);
     memset(this->ssid + ssidLength, 0x00, 32 - ssidLength);
     this->operatingMode = (OperatingMode) * (unsigned char *)(buf + OPMODE_OFFSET);
