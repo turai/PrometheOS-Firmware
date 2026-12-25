@@ -1,4 +1,4 @@
-# Builds PrometheOS: the XBEs, the flash images (.bin) and, for Modxo, the .uf2 files. Each run keeps them as an artifact.
+# Builds PrometheOS: the XBEs, the flash images (.bin) and, for Modxo, the .uf2 files. Each run keeps every file as an artifact of its own, not zipped.
 # The repository secret XPP_SECRETS_H (the text of xppSecrets.h) is used if there is one; without it XPP adapters do not work.
 name: build
 
@@ -22,6 +22,9 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x # RXDK's tools
+      - uses: cachix/install-nix-action@v32 # Modxo for the Pico W is built with it
+        with:
+          github_access_token: ${{ github.token }}
       - name: Install LLVM 21
         run: |
           curl -fsSL --retry 5 https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
@@ -44,12 +47,25 @@ jobs:
         run: |
           cmake -B out/build "-DPROMETHEOS_TARGETS=$TARGETS" -DOXOS_LLVM=/usr/lib/llvm-21/bin
           cmake --build out/build --parallel 4
-          cp out/rxdk/BUILD-INFO.txt out/build/dist/
+          { echo "PrometheOS $GITHUB_REF_NAME $GITHUB_SHA"; cat out/rxdk/BUILD-INFO.txt
+            if [ -d out/build/whiplash ]; then
+              echo "cerbios-whiplash: $(git -C out/build/whiplash rev-parse HEAD)"
+              cat out/build/whiplash/modxo/build/out/modxo_official_picow.txt
+            fi; } > out/build/dist/BUILD-INFO.txt
       - name: Logs
         if: failure()
         run: tail -n 200 out/build/*.log || true
-      - uses: actions/upload-artifact@v7
+      # actions/upload-artifact takes one file for each step when it does not zip; this is its library, for however many files there are.
+      - run: npm install --silent --prefix "$RUNNER_TEMP/artifact" @actions/artifact@6.3.1
+      - name: Upload each file
+        uses: actions/github-script@v9
         with:
-          name: prometheos
-          path: out/build/dist
-          if-no-files-found: error
+          script: |
+            const fs = require('fs'), path = require('path')
+            const { DefaultArtifactClient } = await import(`${process.env.RUNNER_TEMP}/artifact/node_modules/@actions/artifact/lib/artifact.js`)
+            const client = new DefaultArtifactClient()
+            const dist = path.resolve('out/build/dist')
+            const files = fs.readdirSync(dist).sort()
+            if (files.length < 2) throw new Error('nothing was built')
+            for (const file of files)
+              await client.uploadArtifact(file, [path.join(dist, file)], dist, { skipArchive: true })

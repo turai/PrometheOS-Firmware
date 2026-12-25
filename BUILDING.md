@@ -14,6 +14,9 @@ With Nix, `shell.nix` has all the tools: run `nix-shell` first.
 
 XPP wireless adapters only work in builds made with `PrometheOSXbe/PrometheOSXbe/xppSecrets.h`. README.md says how to make it.
 
+The Modxo firmware for the Pico W (`official_picow`, with Bluetooth pads) comes from [cerbios-whiplash](https://github.com/turai/cerbios-whiplash) and is built with Nix. Without Nix that image is left out.
+Its `.uf2` has everything, the radio firmware included. The `.bin` leaves the radio firmware out, so install the `.uf2` first.
+
 ## Options
 
 Give them to the first command, for example `cmake -B out/build -DPROMETHEOS_TARGETS="Modxo;Tools;Xenium"`.
@@ -21,11 +24,12 @@ Give them to the first command, for example `cmake -B out/build -DPROMETHEOS_TAR
 | Option | Default | |
 | --- | --- | --- |
 | `PROMETHEOS_TARGETS` | `Modxo;Tools` | `all`, or any of Modxo, Tools, Aladdin1mb, Aladdin2mb, Xenium, Xecuter, Xchanger, Smartxx, SmartxxOpx, Dummy (an image for xemu) |
-| `PROMETHEOS_MODXO_BOARDS` | `all` | `all`, `none`, or any of official_pico, official_pico2, rp2040_zero_tiny, yd_rp2040, xiao_rp2040 |
+| `PROMETHEOS_MODXO_BOARDS` | `all` | `all`, `none`, or any of official_pico, official_pico2, official_picow, rp2040_zero_tiny, yd_rp2040, xiao_rp2040 |
 | `PROMETHEOS_MODXO_FIRMWARE` | | a Modxo firmware `.bin` of your own; makes `prometheos-modxo-custom` |
 | `PROMETHEOS_MODXO_CHIP` | `rp2040` | that firmware's chip: `rp2040` or `rp2350` |
 | `PROMETHEOS_SPLASH` | `oxos/splash.svg` | the boot splash |
 | `PROMETHEOS_SERIAL` | `OFF` | the kernel logs to the debug serial port |
+| `WHIPLASH_SOURCE` | | a cerbios-whiplash checkout for the `official_picow` firmware, instead of its main branch |
 | `OXOS_LLVM` | | the `bin` folder of LLVM 21, if it is not on the PATH |
 | `OXOS_SOURCE` | | an oxos checkout to use, with `oxos/title-in-flash.patch` applied |
 | `RXDK_ROOT` | `out/rxdk` | an RXDK installation to use (SDK 1.3.21 or later) |

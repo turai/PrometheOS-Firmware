@@ -136,8 +136,43 @@ pub fn uf2(flash: &[u8], base: u32, family: u32) -> Vec<u8> {
     out
 }
 
+/// Adds the blocks of another UF2 file, for flash behind the image, and numbers them all as one file: a board restarts after a file's last block.
+pub fn uf2_add(uf2: &mut Vec<u8>, other: &[u8], behind: u32, family: u32) -> Result<(), String> {
+    let word = |block: &[u8], at: usize| u32::from_le_bytes(block[at..at + 4].try_into().unwrap());
+    if other.is_empty() || other.len() % 512 != 0 {
+        return Err("the radio firmware is not a UF2 file".into());
+    }
+    for block in other.chunks(512) {
+        if word(block, 0) != 0x0A324655 || word(block, 4) != 0x9E5D5157 || word(block, 508) != 0x0AB16F30 {
+            return Err("the radio firmware is not a UF2 file".into());
+        }
+        if word(block, 28) != family || word(block, 12) < behind {
+            return Err("the radio firmware is for another chip, or overlaps the image".into());
+        }
+    }
+    uf2.extend_from_slice(other);
+    let count = (uf2.len() / 512) as u32;
+    for (number, block) in uf2.chunks_mut(512).enumerate() {
+        block[20..24].copy_from_slice(&(number as u32).to_le_bytes());
+        block[24..28].copy_from_slice(&count.to_le_bytes());
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn uf2_files_become_one() {
+        let mut all = uf2(&[1; 1024], 0x10000000, 7);
+        let radio = uf2(&[2; 512], 0x10000400, 7);
+        assert!(uf2_add(&mut all.clone(), &radio, 0x10000401, 7).is_err());
+        assert!(uf2_add(&mut all.clone(), &radio, 0x10000400, 8).is_err());
+        assert!(uf2_add(&mut all.clone(), &radio[..600], 0x10000400, 7).is_err());
+        uf2_add(&mut all, &radio, 0x10000400, 7).unwrap();
+        let blocks: Vec<_> = all.chunks(512).map(|b| (b[13], b[20], b[24], b[32])).collect();
+        assert_eq!(blocks, [(0, 0, 6, 1), (1, 1, 6, 1), (2, 2, 6, 1), (3, 3, 6, 1), (4, 4, 6, 2), (5, 5, 6, 2)]);
+    }
+
     use super::*;
 
     #[test]

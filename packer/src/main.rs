@@ -4,9 +4,12 @@ mod web;
 
 use std::{env, fs, process::exit};
 
+/// Where a Pico's flash starts.
+const FLASH: u32 = 0x10000000;
+
 const USAGE: &str = "usage:
   prom-pack image --layout NAME --boot oxos_256k.bin --xbe PrometheOSXbe.xbe --out image.bin
-                  [--modxo modxo.bin] [--uf2 image.uf2 [--chip rp2040|rp2350]]
+                  [--modxo modxo.bin] [--uf2 image.uf2 [--chip rp2040|rp2350] [--radio btpad_radio.uf2]]
   prom-pack web --in wwwroot --out Assets/Web
   prom-pack layouts";
 
@@ -59,7 +62,7 @@ fn write(path: &str, data: &[u8]) -> Result<(), String> {
 }
 
 fn image_command(args: &[String]) -> Result<(), String> {
-    let o = Options::parse(args, &["--layout", "--boot", "--xbe", "--out", "--modxo", "--uf2", "--chip"])?;
+    let o = Options::parse(args, &["--layout", "--boot", "--xbe", "--out", "--modxo", "--uf2", "--chip", "--radio"])?;
     let name = o.need("--layout")?;
     let layout = layout::find(name).ok_or(format!("{name}: no such layout (prom-pack layouts lists them)"))?;
     let family = match o.get("--chip").unwrap_or("rp2040") {
@@ -73,7 +76,11 @@ fn image_command(args: &[String]) -> Result<(), String> {
     let flash = image::build(layout, &boot, &packed, modxo.as_deref())?;
     write(o.need("--out")?, &flash)?;
     if let Some(path) = o.get("--uf2") {
-        write(path, &image::uf2(&flash, 0x10000000, family))?;
+        let mut uf2 = image::uf2(&flash, FLASH, family);
+        if let Some(radio) = o.get("--radio") {
+            image::uf2_add(&mut uf2, &read(radio)?, FLASH + flash.len() as u32, family).map_err(|e| format!("{radio}: {e}"))?;
+        }
+        write(path, &uf2)?;
     }
     println!(
         "{}: XBE {} -> {} bytes, {} free",

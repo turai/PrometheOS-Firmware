@@ -8,7 +8,7 @@ cmake_minimum_required(VERSION 3.24)
 project(PrometheOS LANGUAGES NONE)
 
 set(ALL_TARGETS Modxo Tools Aladdin1mb Aladdin2mb Xenium Xecuter Xchanger Smartxx SmartxxOpx Dummy)
-set(ALL_MODXO_BOARDS official_pico official_pico2 rp2040_zero_tiny yd_rp2040 xiao_rp2040)
+set(ALL_MODXO_BOARDS official_pico official_pico2 official_picow rp2040_zero_tiny yd_rp2040 xiao_rp2040)
 
 set(PROMETHEOS_TARGETS "Modxo;Tools" CACHE STRING "What to build: all, or any of ${ALL_TARGETS} (Dummy: an image for xemu)")
 set(PROMETHEOS_MODXO_BOARDS "all" CACHE STRING "Modxo: the boards to make images for: all, none, or any of ${ALL_MODXO_BOARDS}")
@@ -18,6 +18,7 @@ set(PROMETHEOS_SPLASH "${CMAKE_SOURCE_DIR}/oxos/splash.svg" CACHE FILEPATH "The 
 option(PROMETHEOS_SERIAL "The kernel logs to the debug serial port" OFF)
 set(RXDK_ROOT "${CMAKE_SOURCE_DIR}/out/rxdk" CACHE PATH "RXDK, in a folder named rxdk; fetched if it is not there")
 set(OXOS_LLVM "" CACHE PATH "The bin folder of LLVM 21 for oxos (empty: found on the PATH)")
+set(WHIPLASH_SOURCE "" CACHE PATH "A cerbios-whiplash checkout for the official_picow firmware, to use instead of fetching its main branch")
 set(OXOS_SOURCE "" CACHE PATH "An oxos checkout with oxos/title-in-flash.patch applied, to use instead of fetching one")
 
 set(OXOS_COMMIT 1cac0acb2279fe6a6d4421fefef3fc50f2158307)
@@ -44,9 +45,14 @@ if(PROMETHEOS_TARGETS STREQUAL "all")
   set(PROMETHEOS_TARGETS_LIST ${ALL_TARGETS})
 endif()
 check_list(PROMETHEOS_TARGETS ALL_TARGETS)
+find_program(NIX nix)
 set(PROMETHEOS_MODXO_BOARDS_LIST ${PROMETHEOS_MODXO_BOARDS})
 if(PROMETHEOS_MODXO_BOARDS STREQUAL "all")
   set(PROMETHEOS_MODXO_BOARDS_LIST ${ALL_MODXO_BOARDS})
+  if(NOT NIX)
+    list(REMOVE_ITEM PROMETHEOS_MODXO_BOARDS_LIST official_picow)
+    message(STATUS "No Nix: leaving out the official_picow image, whose firmware is built with it")
+  endif()
 elseif(PROMETHEOS_MODXO_BOARDS STREQUAL "none")
   set(PROMETHEOS_MODXO_BOARDS_LIST)
 endif()
@@ -181,6 +187,40 @@ if(images)
     VERBATIM)
 endif()
 
+# --- Modxo for the Pico W, with Bluetooth pads: from cerbios-whiplash, which builds it with Nix
+
+macro(add_picow_firmware)
+  if(NOT NIX)
+    message(FATAL_ERROR "The official_picow firmware is built with Nix (nix), which is not on the PATH")
+  endif()
+  set(whiplash "${WHIPLASH_SOURCE}")
+  set(whiplash_depends)
+  if(NOT whiplash)
+    set(whiplash "${CMAKE_BINARY_DIR}/whiplash")
+    set(whiplash_depends "${whiplash}/modxo/build.sh")
+    add_custom_command(
+      OUTPUT "${whiplash_depends}"
+      COMMAND "${CMAKE_COMMAND}" -E rm -rf "${whiplash}"
+      COMMAND git clone -q --depth 1 https://github.com/turai/cerbios-whiplash.git "${whiplash}"
+      COMMENT "Fetching cerbios-whiplash"
+      VERBATIM)
+  endif()
+  set(picow "${whiplash}/modxo/build/out")
+  set(certificates)
+  if(DEFINED ENV{NIX_SSL_CERT_FILE})
+    set(certificates "NIX_SSL_CERT_FILE=$ENV{NIX_SSL_CERT_FILE}")
+  endif()
+  # In a clean environment: what nix-shell sets for this build would get into that one.
+  add_custom_command(
+    OUTPUT "${picow}/modxo_official_picow.bin" "${picow}/btpad_radio.uf2"
+    COMMAND env -i "HOME=$ENV{HOME}" "PATH=$ENV{PATH}" ${certificates}
+            "${CMAKE_COMMAND}" "-DLOG=${CMAKE_BINARY_DIR}/picow.log" -P "${CMAKE_SOURCE_DIR}/cmake/run-logged.cmake" --
+            "${whiplash}/modxo/build.sh" official_picow
+    DEPENDS ${whiplash_depends}
+    COMMENT "Building Modxo for the Pico W"
+    VERBATIM)
+endmacro()
+
 # --- What goes into dist/
 
 set(outputs)
@@ -194,13 +234,14 @@ function(add_image layout name xbe) # name: of the image; the rest: options for 
   add_custom_command(
     OUTPUT ${files}
     COMMAND "${packer}" image --layout ${layout} --boot "${boot}" --xbe "${xbe}" --out "${dist}/${name}.bin" ${ARGN}
-    DEPENDS "${packer}" "${boot}" "${xbe}"
+    DEPENDS "${packer}" "${boot}" "${xbe}" ${image_firmware}
     COMMENT "Packing ${name}"
     VERBATIM)
   set(outputs ${outputs} ${files} PARENT_SCOPE)
 endfunction()
 
 foreach(variant IN LISTS PROMETHEOS_TARGETS_LIST)
+  set(image_firmware)
   add_xbe(${variant} xbe)
   string(TOLOWER ${variant} name)
   add_custom_command(
@@ -214,7 +255,12 @@ foreach(variant IN LISTS PROMETHEOS_TARGETS_LIST)
   elseif(variant STREQUAL "Modxo")
     foreach(board IN LISTS PROMETHEOS_MODXO_BOARDS_LIST)
       set(firmware "${CMAKE_BINARY_DIR}/modxo/${MODXO_RELEASE}/${board}.bin")
-      if(NOT EXISTS "${firmware}")
+      set(radio)
+      if(board STREQUAL "official_picow")
+        add_picow_firmware()
+        set(firmware "${picow}/modxo_official_picow.bin")
+        set(radio --radio "${picow}/btpad_radio.uf2")
+      elseif(NOT EXISTS "${firmware}")
         message(STATUS "Fetching the Modxo ${MODXO_RELEASE} firmware for ${board}")
         file(DOWNLOAD "https://github.com/Team-Resurgent/Modxo/releases/download/${MODXO_RELEASE}/modxo_${board}.bin" "${firmware}"
              EXPECTED_HASH SHA256=${MODXO_HASH_${board}})
@@ -224,9 +270,11 @@ foreach(variant IN LISTS PROMETHEOS_TARGETS_LIST)
         set(chip rp2350)
       endif()
       string(REPLACE _ - suffix ${board})
-      add_image(modxo prometheos-modxo-${suffix} "${xbe}" --modxo "${firmware}" --chip ${chip})
+      set(image_firmware "${firmware}")
+      add_image(modxo prometheos-modxo-${suffix} "${xbe}" --modxo "${firmware}" --chip ${chip} ${radio})
     endforeach()
     if(PROMETHEOS_MODXO_FIRMWARE)
+      set(image_firmware "${PROMETHEOS_MODXO_FIRMWARE}")
       add_image(modxo prometheos-modxo-custom "${xbe}" --modxo "${PROMETHEOS_MODXO_FIRMWARE}" --chip ${PROMETHEOS_MODXO_CHIP})
     endif()
   elseif(NOT variant STREQUAL "Tools")
