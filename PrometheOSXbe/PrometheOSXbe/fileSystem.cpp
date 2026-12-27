@@ -9,13 +9,115 @@
 #include <ctime>
 #ifndef RXDK
 #include <io.h>
-#else
-#include <unistd.h>
-#define _chsize ftruncate
 #endif
 
 namespace {
-        
+
+#ifndef RXDK
+    typedef FILE HostFile;
+
+    HostFile* hostOpen(const char* path, fileSystem::FileMode fileMode) {
+        static const char* const access[] = { "rb", "wb", "ab", "r+b", "w+b", "a+b" };
+        return fopen(path, access[fileMode]);
+    }
+
+    uint32_t hostRead(HostFile* file, char* buffer, uint32_t size) {
+        return (uint32_t)fread(buffer, 1, size, file);
+    }
+
+    uint32_t hostWrite(HostFile* file, const char* buffer, uint32_t size) {
+        return (uint32_t)fwrite(buffer, 1, size, file);
+    }
+
+    void hostSeek(HostFile* file, uint32_t offset, int origin) {
+        fseek(file, offset, origin);
+    }
+
+    uint32_t hostPosition(HostFile* file) {
+        return ftell(file);
+    }
+
+    bool hostTruncate(HostFile* file, uint32_t size) {
+        return _chsize(fileno(file), size) == 0;
+    }
+
+    bool hostClose(HostFile* file) {
+        return fclose(file) == 0;
+    }
+
+    bool hostDelete(const char* path) {
+        return remove(path) == 0;
+    }
+#else
+    // RXDK's stdio knows one-letter drives only: it takes HDD0-E:\name for a relative path and puts the current folder in front.
+    typedef struct HostFile {
+        HANDLE handle;
+        bool append;
+    } HostFile;
+
+    HostFile* hostOpen(const char* path, fileSystem::FileMode fileMode) {
+        bool append = fileMode == fileSystem::FileModeAppend || fileMode == fileSystem::FileModeAppendUpdate;
+        DWORD access = GENERIC_READ | GENERIC_WRITE;
+        DWORD disposition = OPEN_EXISTING;
+        if (fileMode == fileSystem::FileModeRead) {
+            access = GENERIC_READ;
+        } else if (append) {
+            disposition = OPEN_ALWAYS;
+        } else if (fileMode != fileSystem::FileModeReadUpdate) {
+            disposition = CREATE_ALWAYS;
+        }
+        HANDLE handle = CreateFileA(
+            path, access, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, disposition, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (handle == INVALID_HANDLE_VALUE) {
+            return NULL;
+        }
+        HostFile* file = new HostFile();
+        file->handle = handle;
+        file->append = append;
+        return file;
+    }
+
+    uint32_t hostRead(HostFile* file, char* buffer, uint32_t size) {
+        DWORD done = 0;
+        return ReadFile(file->handle, buffer, size, &done, NULL) ? done : 0;
+    }
+
+    uint32_t hostWrite(HostFile* file, const char* buffer, uint32_t size) {
+        if (file->append) {
+            SetFilePointer(file->handle, 0, NULL, FILE_END);
+        }
+        DWORD done = 0;
+        return WriteFile(file->handle, buffer, size, &done, NULL) ? done : 0;
+    }
+
+    void hostSeek(HostFile* file, uint32_t offset, int origin) {
+        DWORD method = origin == SEEK_SET ? FILE_BEGIN : origin == SEEK_END ? FILE_END : FILE_CURRENT;
+        SetFilePointer(file->handle, (LONG)offset, NULL, method);
+    }
+
+    uint32_t hostPosition(HostFile* file) {
+        return SetFilePointer(file->handle, 0, NULL, FILE_CURRENT);
+    }
+
+    bool hostTruncate(HostFile* file, uint32_t size) {
+        uint32_t position = hostPosition(file);
+        SetFilePointer(file->handle, (LONG)size, NULL, FILE_BEGIN);
+        bool result = SetEndOfFile(file->handle) != FALSE;
+        SetFilePointer(file->handle, (LONG)position, NULL, FILE_BEGIN);
+        return result;
+    }
+
+    bool hostClose(HostFile* file) {
+        bool result = CloseHandle(file->handle) != FALSE;
+        delete file;
+        return result;
+    }
+
+    bool hostDelete(const char* path) {
+        return DeleteFileA(path) != FALSE;
+    }
+#endif
+
     typedef struct SdCardFileState {
         char* path;
         fileSystem::FileMode fileMode;
@@ -210,23 +312,9 @@ namespace {
     }
 
     static bool openHostFile(const char* path, fileSystem::FileMode const fileMode, fileSystem::FileContainerType const containerType, uint32_t& fileHandle) {
-        char* access = "";
-        if (fileMode == fileSystem::FileModeRead) {
-            access = "rb";
-        } else if (fileMode == fileSystem::FileModeWrite) {
-            access = "wb";
-        } else if (fileMode == fileSystem::FileModeAppend) {
-            access = "ab";
-        } else if (fileMode == fileSystem::FileModeReadUpdate) {
-            access = "r+b";
-        } else if (fileMode == fileSystem::FileModeWriteUpdate) {
-            access = "w+b";
-        } else if (fileMode == fileSystem::FileModeAppendUpdate) {
-            access = "a+b";
-        }
         FileContainer* fileContainer = new FileContainer();
         fileContainer->type = containerType;
-        fileContainer->file = fopen(path, access);
+        fileContainer->file = hostOpen(path, fileMode);
         if (fileContainer->file == NULL) {
             delete (fileContainer);
             return false;
@@ -583,7 +671,7 @@ bool fileSystem::fileRead(uint32_t fileHandle, char* readBuffer, uint32_t const 
     if (fileContainer->type == SdCard) {
         return sdCardReadBytes((SdCardFileState*)fileContainer->file, readBuffer, bytesToRead, bytesRead);
     }
-    bytesRead = (uint32_t)fread(readBuffer, 1, bytesToRead, (FILE*)fileContainer->file);
+    bytesRead = hostRead((HostFile*)fileContainer->file, readBuffer, bytesToRead);
     return true;
 }
 
@@ -596,7 +684,7 @@ bool fileSystem::fileWrite(uint32_t fileHandle, char* writeBuffer, uint32_t byte
     if (fileContainer->type == SdCard) {
         return sdCardWriteBytes((SdCardFileState*)fileContainer->file, writeBuffer, bytesToWrite, bytesWritten);
     }
-    bytesWritten = (uint32_t)fwrite(writeBuffer, 1, bytesToWrite, (FILE*)fileContainer->file);
+    bytesWritten = hostWrite((HostFile*)fileContainer->file, writeBuffer, bytesToWrite);
     return bytesWritten == bytesToWrite;
 }
 
@@ -622,7 +710,7 @@ bool fileSystem::fileClose(uint32_t fileHandle) {
         sdCardReleaseState((SdCardFileState*)fileContainer->file);
         fileContainer->file = NULL;
     } else {
-        result = fclose((FILE*)fileContainer->file) == 0;
+        result = hostClose((HostFile*)fileContainer->file);
     }
     deleteFileContainer(fileHandle);
     return result;
@@ -658,8 +746,8 @@ bool fileSystem::fileSeek(uint32_t fileHandle, FileSeekMode const fileSeekMode, 
     } else if (fileSeekMode == FileSeekModeEnd) {
         seek = SEEK_END;
     }
-    FILE* file = (FILE*)fileContainer->file;
-    fseek(file, offset, seek);
+    HostFile* file = (HostFile*)fileContainer->file;
+    hostSeek(file, offset, seek);
     return true;
 }
 
@@ -672,8 +760,8 @@ bool fileSystem::filePosition(uint32_t fileHandle, uint32_t& position) {
         position = ((SdCardFileState*)fileContainer->file)->position;
         return true;
     }
-    FILE* file = (FILE*)fileContainer->file;
-    position = ftell(file);
+    HostFile* file = (HostFile*)fileContainer->file;
+    position = hostPosition(file);
     return true;
 }
 
@@ -685,8 +773,8 @@ bool fileSystem::fileTruncate(uint32_t fileHandle, uint32_t& position) {
     if (fileContainer->type == SdCard) {
         return false;
     }
-    FILE* file = (FILE*)fileContainer->file;
-    return _chsize(fileno(file), position) == 0;
+    HostFile* file = (HostFile*)fileContainer->file;
+    return hostTruncate(file, position);
 }
 
 bool fileSystem::setFileTime(const char* path, const FileTime fileTime) {
@@ -805,7 +893,7 @@ bool fileSystem::fileDelete(const char* path) {
         free(sdPath);
         return result;
     }
-    return remove(path) == 0;
+    return hostDelete(path);
 }
 
 bool fileSystem::fileCopy(const char* sourcePath, const char* destPath) {
@@ -880,11 +968,11 @@ bool fileSystem::fileSize(uint32_t fileHandle, uint32_t& size) {
         size = ((SdCardFileState*)fileContainer->file)->size;
         return true;
     }
-    FILE* file = (FILE*)fileContainer->file;
-    uint32_t filePosition = ftell(file);
-    fseek(file, 0, SEEK_END);
-    size = ftell(file);
-    fseek(file, filePosition, SEEK_SET);
+    HostFile* file = (HostFile*)fileContainer->file;
+    uint32_t filePosition = hostPosition(file);
+    hostSeek(file, 0, SEEK_END);
+    size = hostPosition(file);
+    hostSeek(file, filePosition, SEEK_SET);
     return true;
 }
 
