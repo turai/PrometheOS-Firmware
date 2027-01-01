@@ -1515,8 +1515,7 @@ int xdonServer::processRequest(XDONClientData *clientData, sockaddr_in *sender, 
 				return result == -WAIT_TIMEOUT ? result : -1;
 			}
 		}
-		XDONATACommandResponse *payload = (XDONATACommandResponse *)clientData->responseMemory;
-		offset += sizeof(XDONATACommandResponse);
+		XDONATACommandResponse *payload = (XDONATACommandResponse *)(clientData->responseMemory + offset);
 		memset(payload, 0, sizeof(XDONATACommandResponse));
 		ATA_PASS_THROUGH ataPassthrough;
 		memcpy(&ataPassthrough.IdeReg, &request->registers, sizeof(request->registers));
@@ -1535,8 +1534,9 @@ int xdonServer::processRequest(XDONClientData *clientData, sockaddr_in *sender, 
 		response->statusCode = NtDeviceIoControlFile(mDevices[disk].handle, NULL, NULL, NULL, &ioStatusBlock, IOCTL_IDE_PASS_THROUGH, &ataPassthrough, sizeof(ataPassthrough), &ataPassthrough, sizeof(ataPassthrough));
 		if (response->statusCode >= 0)
 		{
+			// A command that failed is answered with the status alone, as XDON does.
 			memcpy(&payload->registers, &ataPassthrough.IdeReg, sizeof(ataPassthrough.IdeReg));
-			offset += request->registers.bHostSendsData ? 0 : request->length;
+			offset += sizeof(XDONATACommandResponse) + (request->registers.bHostSendsData ? 0 : request->length);
 		}
 		break;
 	}
