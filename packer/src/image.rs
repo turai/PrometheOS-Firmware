@@ -4,6 +4,7 @@
 
 use crate::layout::{Layout, BOOT_SIZE};
 use liblzma::stream::{Action, Filters, LzmaOptions, Status, Stream};
+use std::collections::BTreeMap;
 
 const RECORD_AT: usize = 0x5F80;
 const RECORD_END: usize = 0x5FE0;
@@ -112,65 +113,107 @@ pub fn crc32(data: &[u8]) -> u32 {
     !data.iter().fold(!0u32, |crc, b| (0..8).fold(crc ^ *b as u32, |c, _| c >> 1 ^ (0xEDB88320 & (!(c & 1)).wrapping_add(1))))
 }
 
-/// The image as UF2 blocks for a flash that starts at `base`; blocks of 0xFF only are left out.
-pub fn uf2(flash: &[u8], base: u32, family: u32) -> Vec<u8> {
-    let blocks: Vec<_> = flash.chunks(256).enumerate().filter(|(_, d)| d.iter().any(|b| *b != 0xFF)).collect();
-    let mut out = Vec::with_capacity(blocks.len() * 512);
-    for (number, (index, data)) in blocks.iter().enumerate() {
-        let header = [
-            0x0A324655,
-            0x9E5D5157,
-            0x2000, // a family ID follows
-            base + (*index * 256) as u32,
-            256,
-            number as u32,
-            blocks.len() as u32,
-            family,
-        ];
-        let start = out.len();
-        out.extend(header.iter().flat_map(|w| w.to_le_bytes()));
-        out.extend_from_slice(data);
-        out.resize(start + 508, 0);
-        out.extend(0x0AB16F30u32.to_le_bytes());
-    }
+const UF2_BLOCK: usize = 256;
+/// What a Pico's flash erases at a time.
+const SECTOR: usize = 4096;
+
+fn uf2_block(address: u32, data: &[u8], family: u32) -> Vec<u8> {
+    let header = [
+        0x0A324655,
+        0x9E5D5157,
+        0x2000, // a family ID follows
+        address,
+        UF2_BLOCK as u32,
+        0, // its number and their count: number_blocks
+        0,
+        family,
+    ];
+    let mut out: Vec<u8> = header.iter().flat_map(|w: &u32| w.to_le_bytes()).collect();
+    out.extend_from_slice(data);
+    out.resize(508, 0);
+    out.extend(0x0AB16F30u32.to_le_bytes());
     out
 }
 
-/// Adds the blocks of another UF2 file, for flash behind the image, and numbers them all as one file: a board restarts after a file's last block.
-pub fn uf2_add(uf2: &mut Vec<u8>, other: &[u8], behind: u32, family: u32) -> Result<(), String> {
-    let word = |block: &[u8], at: usize| u32::from_le_bytes(block[at..at + 4].try_into().unwrap());
-    if other.is_empty() || other.len() % 512 != 0 {
-        return Err("the radio firmware is not a UF2 file".into());
-    }
-    for block in other.chunks(512) {
-        if word(block, 0) != 0x0A324655 || word(block, 4) != 0x9E5D5157 || word(block, 508) != 0x0AB16F30 {
-            return Err("the radio firmware is not a UF2 file".into());
-        }
-        if word(block, 28) != family || word(block, 12) < behind {
-            return Err("the radio firmware is for another chip, or overlaps the image".into());
-        }
-    }
-    uf2.extend_from_slice(other);
+/// Numbers all blocks as one file: a board restarts after a file's last block.
+fn number_blocks(uf2: &mut [u8]) {
     let count = (uf2.len() / 512) as u32;
     for (number, block) in uf2.chunks_mut(512).enumerate() {
         block[20..24].copy_from_slice(&(number as u32).to_le_bytes());
         block[24..28].copy_from_slice(&count.to_le_bytes());
     }
+}
+
+/// The image as UF2 blocks for a flash that starts at `base`. Empty blocks (0xFF) are written too:
+/// a board erases only the sectors a file names, so whatever was in the others would stay there.
+pub fn uf2(flash: &[u8], base: u32, family: u32) -> Vec<u8> {
+    let mut out: Vec<u8> = flash
+        .chunks(UF2_BLOCK)
+        .enumerate()
+        .flat_map(|(index, data)| uf2_block(base + (index * UF2_BLOCK) as u32, data, family))
+        .collect();
+    number_blocks(&mut out);
+    out
+}
+
+/// Adds another UF2 file, for flash behind the image: every sector from its first to its last, whole.
+pub fn uf2_add(uf2: &mut Vec<u8>, other: &[u8], behind: u32, family: u32) -> Result<(), String> {
+    let word = |block: &[u8], at: usize| u32::from_le_bytes(block[at..at + 4].try_into().unwrap());
+    if other.is_empty() || other.len() % 512 != 0 {
+        return Err("the radio firmware is not a UF2 file".into());
+    }
+    let mut blocks = BTreeMap::new();
+    for block in other.chunks(512) {
+        if word(block, 0) != 0x0A324655 || word(block, 4) != 0x9E5D5157 || word(block, 508) != 0x0AB16F30 {
+            return Err("the radio firmware is not a UF2 file".into());
+        }
+        let address = word(block, 12);
+        if word(block, 16) != UF2_BLOCK as u32 || address as usize % UF2_BLOCK != 0 {
+            return Err("the radio firmware's blocks are not 256 bytes each".into());
+        }
+        if word(block, 28) != family || address < behind {
+            return Err("the radio firmware is for another chip, or overlaps the image".into());
+        }
+        blocks.insert(address, &block[32..32 + UF2_BLOCK]);
+    }
+    let first = *blocks.keys().next().unwrap() & !(SECTOR as u32 - 1);
+    let last = *blocks.keys().next_back().unwrap() | (SECTOR as u32 - 1);
+    for address in (first..=last).step_by(UF2_BLOCK) {
+        uf2.extend(uf2_block(address, blocks.get(&address).copied().unwrap_or(&[0xFF; UF2_BLOCK]), family));
+    }
+    number_blocks(uf2);
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
+    /// Address, number, count and first data byte of each block.
+    fn blocks(uf2: &[u8]) -> Vec<(u32, u32, u32, u8)> {
+        let word = |b: &[u8], at: usize| u32::from_le_bytes(b[at..at + 4].try_into().unwrap());
+        uf2.chunks(512).map(|b| (word(b, 12), word(b, 20), word(b, 24), b[32])).collect()
+    }
+
     #[test]
     fn uf2_files_become_one() {
         let mut all = uf2(&[1; 1024], 0x10000000, 7);
-        let radio = uf2(&[2; 512], 0x10000400, 7);
-        assert!(uf2_add(&mut all.clone(), &radio, 0x10000401, 7).is_err());
-        assert!(uf2_add(&mut all.clone(), &radio, 0x10000400, 8).is_err());
-        assert!(uf2_add(&mut all.clone(), &radio[..600], 0x10000400, 7).is_err());
-        uf2_add(&mut all, &radio, 0x10000400, 7).unwrap();
-        let blocks: Vec<_> = all.chunks(512).map(|b| (b[13], b[20], b[24], b[32])).collect();
-        assert_eq!(blocks, [(0, 0, 6, 1), (1, 1, 6, 1), (2, 2, 6, 1), (3, 3, 6, 1), (4, 4, 6, 2), (5, 5, 6, 2)]);
+        // two blocks, with a hole between them
+        let radio = [uf2(&[2; 256], 0x10001100, 7), uf2(&[3; 256], 0x10002300, 7)].concat();
+        assert!(uf2_add(&mut all.clone(), &radio, 0x10001101, 7).is_err());
+        assert!(uf2_add(&mut all.clone(), &radio, 0x10001000, 8).is_err());
+        assert!(uf2_add(&mut all.clone(), &radio[..600], 0x10001000, 7).is_err());
+        uf2_add(&mut all, &radio, 0x10001000, 7).unwrap();
+        let found = blocks(&all);
+        assert_eq!(found.len(), 4 + 32);
+        for (i, b) in found.iter().enumerate() {
+            let address = if i < 4 { 0x10000000 + i * 256 } else { 0x10001000 + (i - 4) * 256 } as u32;
+            let data = match address {
+                0x10001100 => 2,
+                0x10002300 => 3,
+                a if a < 0x10001000 => 1,
+                _ => 0xFF,
+            };
+            assert_eq!(*b, (address, i as u32, 36, data));
+        }
     }
 
     use super::*;
@@ -181,12 +224,13 @@ mod tests {
     }
 
     #[test]
-    fn uf2_blocks() {
+    fn uf2_has_the_empty_blocks_too() {
         let mut flash = vec![0xFF; 1024];
-        flash[600] = 1;
-        let u = uf2(&flash, 0x10000000, 0xE48BFF56);
-        assert_eq!(u.len(), 512);
-        assert_eq!(u[12..16], 0x10000200u32.to_le_bytes());
-        assert_eq!(u[32 + 88], 1);
+        flash[512] = 1;
+        let found = blocks(&uf2(&flash, 0x10000000, 0xE48BFF56));
+        assert_eq!(
+            found,
+            [(0x10000000, 0, 4, 0xFF), (0x10000100, 1, 4, 0xFF), (0x10000200, 2, 4, 1), (0x10000300, 3, 4, 0xFF)]
+        );
     }
 }

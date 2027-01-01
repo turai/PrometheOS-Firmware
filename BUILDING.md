@@ -17,6 +17,8 @@ XPP wireless adapters only work in builds made with `PrometheOSXbe/PrometheOSXbe
 The Modxo firmware for the Pico W (`official_picow`, with Bluetooth pads) comes from [cerbios-whiplash](https://github.com/turai/cerbios-whiplash) and is built with Nix. Without Nix that image is left out.
 Its `.uf2` has everything, the radio firmware included. The `.bin` leaves the radio firmware out, so install the `.uf2` first.
 
+A `.uf2` writes all of the first 1 MB, empty parts included, so nothing of what was on the board before is left in between. That also clears PrometheOS's settings and its list of BIOS banks: install your BIOS again afterwards.
+
 ## Options
 
 Give them to the first command, for example `cmake -B out/build -DPROMETHEOS_TARGETS="Modxo;Tools;Xenium"`.
